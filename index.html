@@ -46,6 +46,11 @@ header{background:var(--court);color:#fff;position:sticky;top:0;z-index:5}
 body:not([data-v=home]) .sub{display:none}
 .shd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fd06a;margin-left:6px;box-shadow:0 0 6px #2fd06a}
 a.btn{text-decoration:none;color:inherit}
+.wlast{margin:14px 0 0;font-size:24px;font-weight:800;line-height:1.2;color:var(--ink);padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.wlast small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:2px}
+.pop{display:inline-block;animation:wpop 1.1s ease-out}.wlast.pop{display:block;animation:wflash 1.1s ease-out}
+@keyframes wpop{0%{transform:scale(1)}18%{transform:scale(1.5);color:#fff;text-shadow:0 0 6px #d7f03c,0 0 18px #d7f03c,0 0 30px #d7f03c}100%{transform:scale(1)}}
+@keyframes wflash{0%{background:#d7f03c;border-color:#d7f03c;color:#0f2a4a}100%{background:var(--card);border-color:var(--line)}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none;text-shadow:0 0 10px #d7f03c}.wlast.pop{animation:none;border-color:#d7f03c}}
 .wtop{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.wst{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}.wst .shd{margin:0}.wold{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:600}
 .chip:disabled{opacity:.35}
 body:not([data-v=home]) .hd h1{font-size:clamp(14px,4.4vw,20px)}
@@ -474,12 +479,14 @@ const Share={map:{},loaded:false,flight:null,t:null,
     await sbApi('/rest/v1/live_shares?match_id=eq.'+encodeURIComponent(id),{method:'PATCH',body:{active:false},headers:{Prefer:'return=minimal'}})},
   async drop(id){if(!this.map[id])return;delete this.map[id];try{await sbApi('/rest/v1/live_shares?match_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}})}catch(e){}}};
 /* viewer page: opened with ?w=<token>, needs no account */
-const Watch={tok:null,timer:null,fails:0,
+const wkeys=m=>{const{st}=replay(m),pt=ptText(st,m.f),k={};st.sets.forEach((x,j)=>[0,1].forEach(i=>{k['s'+j+'_'+i]=x.m?x.tb[i]:x.g[i]}));
+  [0,1].forEach(i=>{k['g'+i]=st.g[i];k['p'+i]=st.done?'d'+(st.winner===i):pt[i]});k.last=m.pts.length;return k};
+const Watch={tok:null,timer:null,fails:0,prev:null,chg:{},
   start(tok){this.tok=tok;S.watch={state:'loading'};document.addEventListener('visibilitychange',()=>{if(!document.hidden)Watch.tick()});this.tick()},
   build(sn){return{id:'w',p:sn.p||[],f:sn.f,toss:sn.toss,pts:sn.pts||[],end:sn.end||null,tour:sn.tour,round:sn.round,date:sn.date,status:sn.status}},
   async tick(){clearTimeout(this.timer);
     try{const r=await sbRaw('/rest/v1/rpc/get_live',{method:'POST',body:{p_token:this.tok}});this.fails=0;
-      if(!r||!r.snapshot)S.watch={state:'gone'};else S.watch={state:'ok',m:this.build(r.snapshot),t:Date.parse(r.updated_at)||Date.now(),ended:!!r.ended}}
+      if(!r||!r.snapshot)S.watch={state:'gone'};else{const mm=this.build(r.snapshot),nk=wkeys(mm),ch={};if(this.prev)for(const k in nk)if(this.prev[k]!==nk[k])ch[k]=1;this.prev=nk;this.chg=ch;S.watch={state:'ok',m:mm,t:Date.parse(r.updated_at)||Date.now(),ended:!!r.ended}}}
     catch(e){this.fails++;if(!S.watch||S.watch.state==='loading'){if(this.fails>2)S.watch={state:'error'}}else S.watch.net=true}
     if(S.view==='watch')render();
     const w=S.watch||{},next=w.state==='ok'&&w.ended?20000:w.state==='gone'?15000:3000+Math.min(this.fails,5)*2000;
@@ -550,7 +557,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.2';
+const VERSION='2.3';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -840,17 +847,18 @@ V.watch=()=>{const W=S.watch||{state:'loading'};
   if(W.state==='loading')return'<p class="note">Loading the match…</p>';
   if(W.state==='error')return`<div class="empty">Cannot reach the live score right now. Check your connection.</div>${cta}`;
   if(W.state==='gone')return`<div class="empty">This live link is not active. The match may be over, or sharing was turned off.</div>${cta}`;
+  const pop=k=>(Watch.chg&&Watch.chg[k]?' pop':'');
   const m=W.m,{st,info}=replay(m),f=m.f,pt=ptText(st,f),sv=curSrv(st);
   let flag='';if(!st.done){if(st.tb)flag=st.tb.m?'Match tiebreak':'Tiebreak';else if(isBP(st,f))flag='Break point';else if(st.p[0]>=3&&st.p[1]>=3)flag=f.noAd?'Deciding point':st.p[0]===st.p[1]?'Deuce':'Advantage'}
   const rows=[0,1].map(i=>`<div class="brow p${i}"><span class="nm">${av(m,i)}<span class="t">${esc(m.p[i].name)}</span>${!st.done&&sv===i?BALL:''}</span>
-    <span class="sets num">${st.sets.map(x=>`<span class="${x.m?(x.tb[i]>x.tb[1-i]?'won':''):(x.g[i]>x.g[1-i]?'won':'')}">${x.m?x.tb[i]:x.g[i]}${x.tb&&!x.m?`<sup>${x.tb[i]}</sup>`:''}</span>`).join('')}${!st.done&&!(st.tb&&st.tb.m)?`<span class="cur">${st.g[i]}</span>`:''}</span>
-    <span class="pt num">${st.done?(st.winner===i?'✓':''):esc(pt[i])}</span></div>`).join('');
+    <span class="sets num">${st.sets.map((x,j)=>`<span class="${x.m?(x.tb[i]>x.tb[1-i]?'won':''):(x.g[i]>x.g[1-i]?'won':'')}${pop('s'+j+'_'+i)}">${x.m?x.tb[i]:x.g[i]}${x.tb&&!x.m?`<sup>${x.tb[i]}</sup>`:''}</span>`).join('')}${!st.done&&!(st.tb&&st.tb.m)?`<span class="cur${pop('g'+i)}">${st.g[i]}</span>`:''}</span>
+    <span class="pt num${pop('p'+i)}">${st.done?(st.winner===i?'✓':''):esc(pt[i])}</span></div>`).join('');
   const age=Date.now()-W.t,live=!st.done&&age<120000;
   const chip=st.done?'<span class="wst">Final</span>':live?'<span class="wst"><i class="shd"></i>Live</span>':`<span class="wst wold">Last update ${esc(ago(W.t))}</span>`;
   const meta=[m.tour,{R64:'Round of 64',R32:'Round of 32',R16:'Round of 16',QF:'Quarterfinal',SF:'Semifinal',F:'Final',Practice:'Practice',Group:'Group',Consolation:'Consolation'}[m.round],fmtDate(m.date)].filter(Boolean).join(' · ');
   return`<div class="wtop">${chip}${W.net?'<span class="note">Reconnecting…</span>':''}</div>
   <div class="board">${rows}<div class="bmeta"><span class="mt">${esc(meta||'Match')} · Set ${Math.min(st.set+1,m.f.sets)}</span><span class="flag">${esc(flag)}</span></div></div>
-  ${st.done?`<p class="done" style="margin:12px 0">${esc(matchLine(m))}</p>`:`<p class="note" style="margin:12px 0 0">${esc(lastPoint(m))}</p>`}
+  ${st.done?`<p class="done" style="margin:12px 0">${esc(matchLine(m))}</p>`:`<p class="wlast${pop('last')}"><small>Last point</small>${esc(lastPoint(m))}</p>`}
   <div class="cm" style="margin-top:12px">${momentum(m,info)}</div>${cta}`};
 function displaySheet(m){
   const sw=(act,on,label,sub,dis)=>`<div class="drow"><span>${label}${sub?`<small>${sub}</small>`:''}</span><button class="sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}"${dis?' disabled':''}><i></i></button></div>`;
