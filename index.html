@@ -15,6 +15,7 @@
 
 
 
+
 <meta name="claude:search" content="A tennis match tracker for competitive junior tennis. You add players and scoring formats, start a match, and tap who won each point while it keeps the score, the server and detailed stats such as aces, errors and serve percentages. It looks like a courtside scoreboard in court blue and ball yellow, with a mini court showing who serves from which side, a momentum strip of recent points, broadcast-style comparison bars, and light and dark modes. Also called a tennis scorekeeper, match charting app or tennis stats tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -458,8 +459,8 @@ async function afterAuth(isNew){const B=acct(Auth.s.user.id);
   if(n&&(isNew||await ask('Add the '+n+' item'+(n>1?'s':'')+' saved on this device to your account?','Add them'))){
     for(const k of KINDS)for(const o of Object.values(g[k]))await B.put(k,o);
     for(const k of KINDS)try{localStorage.removeItem('cs:'+k)}catch(e){}}
-  Back=B;S.mode='account';await loadFrom(B);S.stack=[];S.ui=null;S.draft=null;S.view='home';S.arg=null;render();Sync.run();toast(isNew?'Account ready':'Signed in')}
-async function leaveAccount(){const B=Back;B.clear();Auth.set(null);Back=Local;S.mode='local';await loadFrom(Local);S.stack=[];S.ui=null;S.draft=null;S.view='home';S.arg=null;render()}
+  Back=B;S.mode='account';await loadFrom(B);S.stack=[];S.ui=null;S.draft=null;go('home',null,false);Sync.run();toast(isNew?'Account ready':'Signed in')}
+async function leaveAccount(){const B=Back;B.clear();Auth.set(null);Back=Local;S.mode='local';await loadFrom(Local);S.stack=[];S.ui=null;S.draft=null;go('home',null,false)}
 async function doSignOut(){const B=Back;if(!B.uid)return;
   await Promise.race([Sync.run(),new Promise(r=>setTimeout(r,4000))]);
   const n=Sync.pendingN();if(n&&!await ask(n+' change'+(n>1?'s have':' has')+' not synced yet and will be lost. Sign out anyway?','Sign out'))return;
@@ -481,7 +482,7 @@ async function doAuth(fd){const btn=$('#authBtn'),er=$('#authErr');if(!btn)retur
   finally{btn.disabled=false;btn.textContent=old}}
 async function doReset(fd){const btn=$('#resetBtn'),er=$('#resetErr');er.hidden=true;
   if((fd.password||'').length<8){er.textContent='Use at least 8 characters.';er.hidden=false;return}
-  btn.disabled=true;try{await sbApi('/auth/v1/user',{method:'PUT',body:{password:fd.password}});S.recovery=false;S.view='home';S.stack=[];render();toast('Password updated')}
+  btn.disabled=true;try{await sbApi('/auth/v1/user',{method:'PUT',body:{password:fd.password}});S.recovery=false;go('home',null,false);toast('Password updated')}
   catch(e){er.textContent=authMsg(e);er.hidden=false}finally{btn.disabled=false}}
 async function doForgot(){const em=(($('#authForm')||{}).elements||{}).email;const email=em?em.value.trim():'';if(!email)return toast('Enter your email above first');
   try{await sbRaw('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:{email}});toast('If that email has an account, a reset link is on its way')}catch(e){toast(authMsg(e))}}
@@ -518,7 +519,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.0.1';
+const VERSION='2.0.2';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -533,8 +534,23 @@ const ROUNDS=[['','Not set'],['Practice','Practice / friendly'],['Group','Round 
 const SURFS=[['','Not set'],['Hard','Hard'],['Clay','Clay'],['Grass','Grass'],['Carpet','Carpet'],['Indoor hard','Indoor hard']];
 const lab=(L,v)=>(L.find(x=>x[0]===v)||[])[1]||'';
 const sel=(name,opts,val)=>`<select name="${name}">`+opts.map(([v,l])=>`<option value="${esc(v)}"${String(v)===String(val)?' selected':''}>${esc(l)}</option>`).join('')+'</select>';
-function go(v,arg=null,push=true){if(push&&S.view!==v)S.stack.push([S.view,S.arg]);S.view=v;S.arg=arg;window.scrollTo(0,0);render()}
-function back(){if(S.draft)S.draft.pendingSlot=null;const p=S.stack.pop();if(p){S.view=p[0];S.arg=p[1]}else{S.view='home';S.arg=null}render()}
+/* phone back button: every screen change is a history entry, so Back walks the app's own screens and exits from Home */
+const H={idx:0,ok:typeof history!=='undefined'&&typeof history.pushState==='function'};
+const hsnap=()=>({idx:H.idx,v:S.view,a:S.arg,st:S.stack.map(x=>[x[0],x[1]])});
+function go(v,arg=null,push=true){
+  if(!push&&v==='home'&&H.ok&&H.idx>0){S.stack=[];S.view='home';S.arg=null;window.scrollTo(0,0);const n=H.idx;H.idx=0;try{history.go(-n)}catch(e){}render();return}
+  const same=S.view===v&&S.arg===arg;
+  if(push&&S.view!==v)S.stack.push([S.view,S.arg]);S.view=v;S.arg=arg;window.scrollTo(0,0);
+  if(!same&&H.ok){H.idx++;try{history.pushState(hsnap(),'')}catch(e){}}
+  render()}
+window.addEventListener('popstate',e=>{const st=e.state;if(!st||typeof st.v!=='string')return;
+  const md=document.getElementById('modal');
+  if(S.viewOpen||S.endOpen||(md&&md.classList.contains('on'))){ /* Back closes an open sheet or dialog first */
+    H.idx=(st.idx||0)+1;try{history.pushState(hsnap(),'')}catch(err){}
+    if(md&&md.classList.contains('on')){const no=document.getElementById('mno');if(no)no.click()}
+    S.viewOpen=false;S.endOpen=false;render();return}
+  H.idx=st.idx||0;S.view=st.v;S.arg=st.a;S.stack=(st.st||[]).map(x=>[x[0],x[1]]);if(S.draft)S.draft.pendingSlot=null;window.scrollTo(0,0);render()});
+function back(){if(S.draft)S.draft.pendingSlot=null;if(H.ok&&H.idx>0){history.back();return}const p=S.stack.pop();if(p){S.view=p[0];S.arg=p[1]}else{S.view='home';S.arg=null}render()}
 const ago=t=>{if(!t)return'';const mi=Math.floor((Date.now()-t)/6e4);if(mi<2)return'just now';if(mi<60)return mi+' min ago';const hr=Math.floor(mi/60);if(hr<24)return hr+' hr ago';const dd=Math.floor(hr/24);return dd===1?'yesterday':dd+' days ago'};
 const matchState=m=>{const r=replay(m);return r.st};
 function matchLine(m){const st=matchState(m);const sc=scoreStr(st,st.done&&st.winner===1);
@@ -1059,6 +1075,7 @@ async function init(){applyTheme();applyPalette();render();
   S.matches=S.matches.filter(m=>m&&m.p&&m.f&&Array.isArray(m.pts));
   S.ready=true;
   if(hashLogin==='recovery'){S.recovery=true;S.view='resetpw'}
+  if(H.ok)try{history.replaceState(hsnap(),'')}catch(e){}
   render();
   if(hashLogin&&hashLogin!=='recovery')await afterAuth(true);
   if(S.mode==='account'){Sync.run();
