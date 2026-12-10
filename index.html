@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Courtside">
 
 
+
 <meta name="claude:search" content="A tennis match tracker for competitive junior tennis. You add players and scoring formats, start a match, and tap who won each point while it keeps the score, the server and detailed stats such as aces, errors and serve percentages. It looks like a courtside scoreboard in court blue and ball yellow, with a mini court showing who serves from which side, a momentum strip of recent points, broadcast-style comparison bars, and light and dark modes. Also called a tennis scorekeeper, match charting app or tennis stats tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -46,6 +47,10 @@ header{background:var(--court);color:#fff;position:sticky;top:0;z-index:5}
 .hd h1 b{color:#d7f03c;font-weight:800}
 .sub{font-size:12px;line-height:1.2;margin-top:3px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not([data-v=home]) .sub{display:none}
+body:not([data-v=home]) .hd h1{font-size:clamp(14px,4.4vw,20px)}
+.hd h1{padding-right:.2em}
+.acct{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 14px}.acct>b{display:block;font-size:16px}.acct .note{margin:4px 0 10px}
+.imp{margin-top:12px}.imp summary{font-weight:600;padding:8px 0;cursor:pointer}.imp .btn{margin-top:8px}
 .ib{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff}
 .ib:hover{background:rgba(255,255,255,.12)}
 .ib svg{width:22px;height:22px}
@@ -76,7 +81,7 @@ h3{font:600 15px/1.3 Barlow,sans-serif;color:var(--mut);margin:22px 0 8px}
 <style>
 form{display:grid;gap:14px}
 label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
-input[type=text],input[type=date],select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:400}
+input[type=text],input[type=email],input[type=password],input[type=date],select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px;font-weight:400}
 textarea{min-height:90px;resize:vertical}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg label{flex:1 1 0;min-width:84px}
@@ -349,12 +354,13 @@ const allFormats=()=>[...BUILTIN,...S.formats];
 const byId=(k,id)=>S[k].find(x=>x.id===id);
 
 /* ---------- storage: one small data layer (swap for Supabase later) ---------- */
-const Local={
-  read(k){try{return JSON.parse(localStorage.getItem('cs:'+k)||'{}')}catch(e){return{}}},
+function mkLocal(p){return{
+  read(k){try{return JSON.parse(localStorage.getItem(p+k)||'{}')}catch(e){return{}}},
+  write(k,m){try{localStorage.setItem(p+k,JSON.stringify(m))}catch(e){}},
   async list(k){return Object.values(this.read(k))},
-  async put(k,o){try{const m=this.read(k);m[o.id]=o;localStorage.setItem('cs:'+k,JSON.stringify(m))}catch(e){}},
-  async del(k,id){try{const m=this.read(k);delete m[id];localStorage.setItem('cs:'+k,JSON.stringify(m))}catch(e){}}
-};
+  async put(k,o){const m=this.read(k);m[o.id]=o;this.write(k,m)},
+  async del(k,id){const m=this.read(k);delete m[id];this.write(k,m)}}}
+const Local=mkLocal('cs:');
 function cloud(db,uid){const c=k=>db.collection('data/users/'+uid+'/lists/'+k);return{
   async list(k){const s=await c(k).get();return s.docs.map(d=>JSON.parse(JSON.stringify(d.data())))},
   async put(k,o){await c(k).doc(o.id).set(JSON.parse(JSON.stringify(o)))},
@@ -368,6 +374,120 @@ async function flush(key){if(busy.has(key))return;busy.add(key);
   catch(e){toast('Could not save. Check your connection.')}
   finally{busy.delete(key)}}
 async function remove(k,id){S[k]=S[k].filter(x=>x.id!==id);try{await Back.del(k,id)}catch(e){toast('Could not delete. Try again.')}}
+
+/* ---------- Supabase account (web build): email sign-in, offline copy, background sync ---------- */
+const IN_CLAUDE=!!(window.claude&&window.claude.use);
+const SB={url:'https://xnazxvtnpxifogvbrbws.supabase.co',key:'sb_publishable_aNM_gCBDFX85WAum_4za-w_WnECePLw'};
+const KINDS=['players','formats','matches'];
+const Auth={s:null,load(){try{this.s=JSON.parse(localStorage.getItem('cs:auth')||'null')}catch(e){this.s=null}},
+  set(v){this.s=v;try{v?localStorage.setItem('cs:auth',JSON.stringify(v)):localStorage.removeItem('cs:auth')}catch(e){}}};
+const sbSession=j=>({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,user:{id:j.user.id,email:j.user.email}});
+async function sbRaw(path,{method='GET',body,token,headers={}}={}){
+  const h={apikey:SB.key,...headers};if(token)h.Authorization='Bearer '+token;if(body!==undefined)h['Content-Type']='application/json';
+  const r=await withTimeout(fetch(SB.url+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)}),15000);
+  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok){const e=new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));e.status=r.status;e.code=j&&(j.error_code||j.code);throw e}
+  return j}
+let refreshing=null;
+async function sbToken(){const a=Auth.s;if(!a)return null;if(a.expires_at-Date.now()>60000)return a.access_token;
+  if(!refreshing)refreshing=(async()=>{try{const j=await sbRaw('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:a.refresh_token}});Auth.set(sbSession(j))}
+    catch(e){if(e.status>=400&&e.status<500){Auth.set(null);e.authLost=true}throw e}finally{refreshing=null}})();
+  await refreshing;return Auth.s&&Auth.s.access_token}
+async function sbApi(path,opt={}){const token=await sbToken();if(!token){const e=new Error('Signed out');e.authLost=true;throw e}return sbRaw(path,{...opt,token})}
+const sbSignIn=async(email,password)=>{const j=await sbRaw('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});Auth.set(sbSession(j))};
+async function sbSignUp(email,password){const j=await sbRaw('/auth/v1/signup',{method:'POST',body:{email,password}});
+  if(j&&j.access_token){Auth.set(sbSession(j));return{ok:true}}return{confirm:true}}
+function takeHash(){const h=location.hash.replace(/^#/,'');if(!h.includes('access_token'))return null;const p=new URLSearchParams(h);
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  return{access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_in:+p.get('expires_in')||3600,type:p.get('type')||'signup'}}
+function authMsg(e){if(!e.status)return 'No connection. Check your internet and try again.';const m=String(e.message||''),c=e.code||'';
+  if(c==='invalid_credentials'||/invalid login/i.test(m))return 'Wrong email or password.';
+  if(c==='user_already_exists'||/already registered/i.test(m))return 'That email already has an account. Try signing in.';
+  if(c==='weak_password'||(/password/i.test(m)&&/(least|weak|short|characters)/i.test(m)))return 'Choose a longer password (at least 8 characters).';
+  if(c==='email_not_confirmed')return 'Please confirm your email first. Check your inbox.';
+  if(e.status===429||/rate limit/i.test(c+m))return 'Too many tries. Wait a minute and try again.';
+  if(c==='validation_failed'||/valid email|email address/i.test(m))return 'Enter a valid email address.';
+  return m||'Something went wrong. Try again.'}
+const rowFor=(k,o,uid)=>{const r={user_id:uid,id:o.id,data:o};
+  if(k==='matches'){r.status=o.status||null;r.match_date=/^\d{4}-\d{2}-\d{2}$/.test(o.date||'')?o.date:null;r.is_sample=!!o.sample}return r};
+/* account backend: reads and writes the on-device copy right away, queues changes, Sync pushes them */
+function acct(uid){const L=mkLocal('cs:u:'+uid+':'),QK='cs:u:'+uid+':q';
+  const rq=()=>{try{return JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){return{}}},wq=q=>{try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}};
+  return{uid,L,queue:rq,setQueue:wq,list:k=>L.list(k),
+    async put(k,o){await L.put(k,o);const q=rq();q[k+'/'+o.id]={k,id:o.id,op:'put',t:Date.now()};wq(q);Sync.kick()},
+    async del(k,id){await L.del(k,id);const q=rq();q[k+'/'+id]={k,id,op:'del',t:Date.now()};wq(q);Sync.kick()},
+    clear(){KINDS.forEach(k=>{try{localStorage.removeItem('cs:u:'+uid+':'+k)}catch(e){}});try{localStorage.removeItem(QK)}catch(e){}}}}
+const Sync={state:'idle',running:null,again:false,
+  kick(){clearTimeout(this.t);this.t=setTimeout(()=>this.run(),500)},
+  pendingN(){return Back&&Back.queue?Object.keys(Back.queue()).length:0},
+  label(){const n=this.pendingN();
+    if(this.state==='syncing')return 'Syncing…';
+    if(this.state==='offline')return n?n+' change'+(n>1?'s':'')+' waiting. Will sync when you are online.':'Offline. Your changes are saved on this device.';
+    if(this.state==='error')return 'Could not sync right now. Will retry.';
+    if(this.state==='auth')return 'Signed out. Sign in again to keep syncing.';
+    return n?n+' change'+(n>1?'s':'')+' waiting to sync':'All changes saved to your account'},
+  paint(){document.querySelectorAll('.syncst').forEach(e=>{e.textContent=Sync.label()})},
+  run(){if(!(Back&&Back.uid))return Promise.resolve();if(this.running){this.again=true;return this.running}
+    this.state='syncing';this.paint();
+    this.running=(async()=>{try{await this.drain();await this.pull();this.state='ok'}
+      catch(e){this.state=e.authLost?'auth':(e.status?'error':'offline')}
+      finally{this.running=null;this.paint();if(this.again){this.again=false;this.kick()}}})();return this.running},
+  async drain(){const B=Back;let q=B.queue();
+    for(const key of Object.keys(q)){const it=q[key];
+      try{
+        if(it.op==='put'){const o=B.L.read(it.k)[it.id];
+          if(o)await sbApi('/rest/v1/'+it.k+'?on_conflict=user_id,id',{method:'POST',body:[rowFor(it.k,o,B.uid)],headers:{Prefer:'resolution=merge-duplicates,return=minimal'}})}
+        else await sbApi('/rest/v1/'+it.k+'?id=eq.'+encodeURIComponent(it.id),{method:'DELETE',headers:{Prefer:'return=minimal'}});
+      }catch(e){if(e.authLost||!e.status||e.status>=500||e.status===401||e.status===408||e.status===429)throw e;console.error('dropping unsyncable change',key,e.message)}
+      q=B.queue();if(q[key]&&q[key].t===it.t){delete q[key];B.setQueue(q)}}},
+  async pull(){const B=Back,got={};
+    for(const k of KINDS)got[k]=await sbApi('/rest/v1/'+k+'?select=id,data&order=created_at.asc&limit=1000')||[];
+    if(Back!==B)return;
+    const q=B.queue();let changed=false;
+    for(const k of KINDS){const loc=B.L.read(k),seen=new Set();
+      for(const r of got[k]){seen.add(r.id);if(q[k+'/'+r.id])continue;if(JSON.stringify(loc[r.id])!==JSON.stringify(r.data)){loc[r.id]=r.data;changed=true}}
+      for(const id of Object.keys(loc))if(!seen.has(id)&&!q[k+'/'+id]){delete loc[id];changed=true}
+      B.L.write(k,loc)}
+    if(changed&&S.view!=='live'){for(const k of KINDS)S[k]=Object.values(B.L.read(k));S.matches=S.matches.filter(m=>m&&m.p&&m.f&&Array.isArray(m.pts));
+      const ae=document.activeElement;if(['home','history','players','settings'].includes(S.view)&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}}};
+async function loadFrom(B){for(const k of KINDS)S[k]=await B.list(k);S.matches=S.matches.filter(m=>m&&m.p&&m.f&&Array.isArray(m.pts))}
+async function afterAuth(isNew){const B=acct(Auth.s.user.id);
+  let n=0;const g={};for(const k of KINDS){g[k]=Local.read(k);n+=Object.keys(g[k]).length}
+  if(n&&(isNew||await ask('Add the '+n+' item'+(n>1?'s':'')+' saved on this device to your account?','Add them'))){
+    for(const k of KINDS)for(const o of Object.values(g[k]))await B.put(k,o);
+    for(const k of KINDS)try{localStorage.removeItem('cs:'+k)}catch(e){}}
+  Back=B;S.mode='account';await loadFrom(B);S.stack=[];S.ui=null;S.draft=null;S.view='home';S.arg=null;render();Sync.run();toast(isNew?'Account ready':'Signed in')}
+async function leaveAccount(){const B=Back;B.clear();Auth.set(null);Back=Local;S.mode='local';await loadFrom(Local);S.stack=[];S.ui=null;S.draft=null;S.view='home';S.arg=null;render()}
+async function doSignOut(){const B=Back;if(!B.uid)return;
+  await Promise.race([Sync.run(),new Promise(r=>setTimeout(r,4000))]);
+  const n=Sync.pendingN();if(n&&!await ask(n+' change'+(n>1?'s have':' has')+' not synced yet and will be lost. Sign out anyway?','Sign out'))return;
+  try{await sbRaw('/auth/v1/logout',{method:'POST',token:Auth.s&&Auth.s.access_token})}catch(e){}
+  await leaveAccount();toast('Signed out')}
+async function doDeleteAccount(){if(!await ask('Delete your account and all of its saved players and matches? This cannot be undone.','Delete account'))return;
+  if(!await ask('Last check: this permanently deletes your account and every match in it.','Yes, delete everything'))return;
+  try{await sbApi('/rest/v1/rpc/delete_my_account',{method:'POST',body:{}})}catch(e){return toast(authMsg(e))}
+  await leaveAccount();toast('Your account was deleted')}
+async function doAuth(fd){const btn=$('#authBtn'),er=$('#authErr');if(!btn)return;er.hidden=true;btn.disabled=true;const old=btn.textContent;btn.textContent='One moment…';
+  const email=(fd.email||'').trim(),pw=fd.password||'';
+  try{
+    if(S.authMode==='up'){if(pw.length<8)throw Object.assign(new Error('short'),{status:422,code:'weak_password'});
+      const r=await sbSignUp(email,pw);
+      if(r.confirm){er.textContent='Check your email and tap the confirmation link, then sign in.';er.hidden=false;er.classList.remove('err');return}
+      await afterAuth(true)}
+    else{await sbSignIn(email,pw);await afterAuth(false)}
+  }catch(e){er.classList.add('err');er.textContent=authMsg(e);er.hidden=false}
+  finally{btn.disabled=false;btn.textContent=old}}
+async function doReset(fd){const btn=$('#resetBtn'),er=$('#resetErr');er.hidden=true;
+  if((fd.password||'').length<8){er.textContent='Use at least 8 characters.';er.hidden=false;return}
+  btn.disabled=true;try{await sbApi('/auth/v1/user',{method:'PUT',body:{password:fd.password}});S.recovery=false;S.view='home';S.stack=[];render();toast('Password updated')}
+  catch(e){er.textContent=authMsg(e);er.hidden=false}finally{btn.disabled=false}}
+async function doForgot(){const em=(($('#authForm')||{}).elements||{}).email;const email=em?em.value.trim():'';if(!email)return toast('Enter your email above first');
+  try{await sbRaw('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:{email}});toast('If that email has an account, a reset link is on its way')}catch(e){toast(authMsg(e))}}
+function doImport(){const t=($('#impTxt')||{}).value||'';let d;try{d=JSON.parse(t)}catch(e){return toast('That does not look like copied data')}
+  let n=0;for(const k of KINDS){const arr=Array.isArray(d[k])?d[k]:[];for(const o of arr){
+    if(!o||typeof o.id!=='string'||byId(k,o.id))continue;if(k==='matches'&&!(o.p&&o.f&&Array.isArray(o.pts)))continue;
+    S[k].push(o);save(k,o);n++}}
+  toast(n?'Imported '+n+' item'+(n>1?'s':''):'Nothing new to import');if(n)render()}
 
 /* ---------- theme ---------- */
 const viewerTheme=document.documentElement.getAttribute('data-theme');
@@ -396,7 +516,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='1.5.1';
+const VERSION='2.0';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -595,7 +715,10 @@ V.home=()=>{const live=S.matches.filter(m=>!matchState(m).done);
   ${live.length?'<h3>In progress</h3><div class="list">'+live.map(m=>`<div class="item lv">${avs(m)}<button class="g" style="text-align:left;padding:0" data-act="go" data-v="live" data-id="${esc(m.id)}"><div class="t">${esc(matchLine(m))}</div><div class="s">${esc(m.tour||'Match')} · ${esc(fmtDate(m.date))} · Last played ${esc(ago(m.updated||m.created))}</div></button><div class="mini"><button class="btn sm pri" data-act="go" data-v="live" data-id="${esc(m.id)}">Resume</button><button class="btn sm danger" data-act="delMatch" data-id="${esc(m.id)}">Remove</button></div></div>`).join('')+'</div>':''}
   <h3>Recent matches</h3><div class="list">${recent.length?recent.map(m=>`<button class="item" data-act="go" data-v="summary" data-id="${esc(m.id)}">${avs(m)}<div class="g"><div class="t">${esc(matchLine(m))}</div><div class="s">${esc([m.tour,fmtDate(m.date)].filter(Boolean).join(' · '))}</div></div>›</button>`).join(''):'<div class="empty">Finished matches will show up here.</div>'}</div>
   ${S.matches.some(m=>m.sample)?'':'<button class="btn" data-act="sample" style="margin-top:14px">See a sample match</button>'}
-  <p class="note" style="margin-top:18px">${S.mode==='cloud'?'Signed in with your Claude account. Matches are saved to your account.':'Saving on this device only (account storage is unavailable right now).'}</p>`};
+  ${nudge()}
+  <p class="note" style="margin-top:18px">${S.mode==='cloud'?'Signed in with your Claude account. Matches are saved to your account.':S.mode==='account'&&Auth.s?'Signed in as '+esc(Auth.s.user.email)+'. <span class="syncst">'+esc(Sync.label())+'</span>':IN_CLAUDE?'Saving on this device only (account storage is unavailable right now).':'Saved on this device only.'}</p>`};
+const nudge=()=>{if(IN_CLAUDE||S.mode!=='local'||!(S.players.length||S.matches.some(m=>!m.sample)))return'';let d=false;try{d=!!localStorage.getItem('cs:nudge')}catch(e){}if(d)return'';
+  return`<div class="acct" style="margin-top:14px"><b>Keep your matches safe</b><p class="note">They are saved on this phone only. A free account backs them up and works on any device.</p><div class="grid2"><button class="btn pri" data-act="authgo" data-m="up">Sign up</button><button class="btn" data-act="nudgex">Not now</button></div></div>`};
 
 V.players=()=>`<h2>Players</h2><div class="grid2"><button class="btn pri" data-act="go" data-v="player">Add player</button><button class="btn" data-act="go" data-v="h2h">Head to head${can('h2h')?'':' · Pro'}</button></div><div class="list" style="margin-top:14px">
   ${S.players.length?[...S.players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<button class="item" data-act="go" data-v="player" data-id="${esc(p.id)}"><div class="g"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.city,p.state].filter(Boolean).join(', ')||'No location')}</div></div><span class="tag">${p.hand==='L'?'Lefty':'Righty'}</span></button>`).join(''):'<div class="empty">No players yet. Add the two players you want to track.</div>'}</div>`;
@@ -754,7 +877,26 @@ V.history=()=>{const q=S.q.toLowerCase();
   return`<h2>Match history</h2>${S.matches.length?'<button class="btn" data-act="csvAll" style="margin-bottom:10px">Download all matches (CSV)</button>':''}<input type="text" id="q" placeholder="Filter by player or tournament" value="${esc(S.q)}" aria-label="Filter matches">
   <div class="list" style="margin-top:12px">${ms.length?ms.map(m=>{const done=matchState(m).done;return`<div class="item">${avs(m)}<button class="g" style="text-align:left;padding:0" data-act="go" data-v="summary" data-id="${esc(m.id)}"><div class="t">${esc(matchLine(m))}</div><div class="s">${esc([m.tour,fmtDate(m.date)].filter(Boolean).join(' · '))}</div></button>${done?'':'<span class="tag live">Live</span>'}<button class="btn sm danger" data-act="delMatch" data-id="${esc(m.id)}" aria-label="Delete match">Delete</button></div>`}).join(''):'<div class="empty">No matches yet.</div>'}</div>`};
 
+const accountCard=()=>{if(IN_CLAUDE&&S.mode==='cloud')return'';
+  if(S.mode==='account'&&Auth.s)return`<div class="acct"><b>Account</b><p class="note">Signed in as ${esc(Auth.s.user.email)}</p><p class="note syncst">${esc(Sync.label())}</p><div class="grid2"><button class="btn" data-act="signout">Sign out</button><button class="btn danger" data-act="delacct">Delete account</button></div></div>`;
+  return`<div class="acct"><b>Back up your matches</b><p class="note">Create a free account to keep your players and matches safe and use them on any phone. Everything you have tracked on this device comes with you.</p><div class="grid2"><button class="btn pri" data-act="authgo" data-m="up">Sign up</button><button class="btn" data-act="authgo" data-m="in">Sign in</button></div></div>`};
+V.auth=()=>{const up=S.authMode==='up';return`<h2>${up?'Create account':'Sign in'}</h2>
+  <div class="grid2" style="margin-bottom:12px"><button class="btn${up?'':' pri'}" data-act="authmode" data-m="in">Sign in</button><button class="btn${up?' pri':''}" data-act="authmode" data-m="up">Create account</button></div>
+  <p class="note" style="margin:0 0 12px">${up?'A free account backs up your players and matches and lets you use them on any device. Anything you have already tracked on this device is added to it.':'Sign in to get your matches back on this device.'}</p>
+  <form id="authForm" novalidate>
+  <label class="f">Email<input type="email" name="email" required autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false"></label>
+  <label class="f">Password<input type="password" name="password" required autocomplete="${up?'new-password':'current-password'}"${up?' minlength="8" placeholder="At least 8 characters"':''}></label>
+  <p class="note err" id="authErr" role="alert" hidden></p>
+  <button class="btn pri" type="submit" id="authBtn">${up?'Create account':'Sign in'}</button>
+  ${up?'':'<button class="btn" type="button" data-act="forgot">Forgot password?</button>'}
+  </form>
+  <p class="note" style="margin-top:14px;text-align:center">No account needed to use the app. You can sign up any time from Settings.</p>`};
+V.resetpw=()=>`<h2>Choose a new password</h2><form id="resetForm" novalidate>
+  <label class="f">New password<input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters"></label>
+  <p class="note err" id="resetErr" role="alert" hidden></p>
+  <button class="btn pri" type="submit" id="resetBtn">Save password</button></form>`;
 V.settings=()=>`<h2>Settings</h2>
+  ${accountCard()}
   <div class="f"><b>Appearance</b><div class="seg" style="margin-top:6px">${[['light','Light'],['dark','Dark'],['auto','System']].map(([v,l])=>`<label><input type="radio" name="theme" value="${v}"${theme===v?' checked':''}><span>${l}</span></label>`).join('')}</div></div>
   <div class="f" style="margin-top:12px"><button class="thhead" data-act="thtoggle" aria-expanded="${S.themeOpen?'true':'false'}"><span class="g"><b>Color theme</b><small class="dl">${esc((S.P||THEMES[0]).name)}</small></span><span class="thdots"><i style="background:${(S.P||THEMES[0]).p1[1]}"></i><i style="background:${(S.P||THEMES[0]).p2[1]}"></i></span><svg class="chev${S.themeOpen?' up':''}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${S.themeOpen?`<div class="thgrid">${THEMES.map(t=>{const lock=!can('themes')&&t.id!=='classic';return`<button class="thc${(can('themes')?S.pal:'classic')===t.id?' on':''}" data-act="pal" data-id="${t.id}" aria-pressed="${(can('themes')?S.pal:'classic')===t.id}"><span class="thsw" style="background:${t.court}"><i style="background:${t.p1[1]}"></i><i style="background:${t.p2[1]}"></i></span><span>${t.name}</span>${lock?'<small>Pro</small>':''}</button>`}).join('')}</div>`:''}</div>
   <div class="srows">
@@ -765,9 +907,10 @@ V.settings=()=>`<h2>Settings</h2>
   <h3>Scoring</h3><div class="list"><button class="item" data-act="go" data-v="formats"><div class="g"><div class="t">Match formats</div><div class="s">${allFormats().length} formats</div></div>›</button></div>
   <h3>Try it out</h3><div class="list"><button class="item" data-act="sample"><div class="g"><div class="t">Load a sample match</div><div class="s">A finished match with made-up stats and a share card</div></div>›</button></div>
   ${FEEDBACK_URL?`<h3>Feedback</h3><div class="list"><a class="item" href="${esc(FEEDBACK_URL)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="g"><div class="t">Send feedback</div><div class="s">Tell us what works and what does not</div></div>›</a></div>`:''}
-  <h3>Data</h3><p class="note">${S.mode==='cloud'?'Your players, formats and matches are saved to your Claude account and only you can see them.':'Saved on this device only. Clearing your browser data erases it, so use the backup below now and then.'}</p>
+  <h3>Data</h3><p class="note">${S.mode==='cloud'?'Your players, formats and matches are saved to your Claude account and only you can see them.':S.mode==='account'?'Your players, formats and matches are saved to your account and also kept on this device, so scoring works without signal.':'Saved on this device only. Clearing your browser data erases it. Create an account above, or use the backup below.'}</p>
   <button class="btn" data-act="export">Copy all data (JSON)</button>
   <p class="note">Keep this as a backup. It is also how your history moves to a future version of the app.</p>
+  <details class="imp"><summary>Import data</summary><p class="note">Paste data copied with "Copy all data (JSON)" from another copy of the app. Items you already have are skipped.</p><div class="f"><textarea id="impTxt" rows="4" placeholder="Paste here"></textarea></div><button class="btn" data-act="doImport">Import</button></details>
   <p class="note" style="text-align:center;margin-top:18px">${BRAND} v${VERSION}</p>`;
 
 function render(){
@@ -776,7 +919,7 @@ function render(){
   $('#back').hidden=roots.includes(S.view)&&!S.stack.length||S.view==='home';
   $('#tabs').hidden=S.view==='live';document.body.dataset.v=S.view;
   app.classList.toggle('live',S.view==='live');
-  const owner={player:'players',h2h:'players',card:'history',format:'settings',formats:'settings',summary:'history'}[S.view]||S.view;
+  const owner={player:'players',h2h:'players',card:'history',format:'settings',formats:'settings',summary:'history',auth:'settings',resetpw:'settings'}[S.view]||S.view;
   document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.v===owner;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
   if(!S.ready){app.innerHTML='<p class="note">Loading your matches…</p>';return}
   try{app.innerHTML=(V[S.view]||V.home)();if(S.view==='card'){S.cardFor=S.arg;paintCard()}}catch(e){
@@ -819,6 +962,13 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);toas
 
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled)return;const a=el.dataset.act;
   if(a==='back')return back();
+  if(a==='authgo'){S.authMode=el.dataset.m==='in'?'in':'up';return go('auth')}
+  if(a==='authmode'){S.authMode=el.dataset.m==='in'?'in':'up';return render()}
+  if(a==='forgot')return doForgot();
+  if(a==='signout')return doSignOut();
+  if(a==='delacct')return doDeleteAccount();
+  if(a==='nudgex'){try{localStorage.setItem('cs:nudge','1')}catch(err){}return render()}
+  if(a==='doImport')return doImport();
   if(a==='home'){S.stack=[];S.ui=null;S.draft=null;return go('home',null,false)}
   if(a==='tab'){S.stack=[];S.ui=null;S.draft=null;S.filter='all';return go(el.dataset.v,null,false)}
   if(a==='csvMatch'){const m=byId('matches',el.dataset.id);if(m)download(fileSafe(`${m.date} ${m.p[0].name} vs ${m.p[1].name}`)+'.csv',matchCsv(m));return}
@@ -868,6 +1018,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
 document.addEventListener('submit',e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
+  if(e.target.id==='authForm')return doAuth(fd);if(e.target.id==='resetForm')return doReset(fd);
   if(e.target.id==='playerForm'){const name=fd.name.trim();if(!name)return;
     const p=S.arg?byId('players',S.arg):{id:newId(),created:Date.now()};
     Object.assign(p,{name,hand:fd.hand==='L'?'L':'R',city:fd.city.trim(),state:fd.state.trim(),notes:fd.notes.trim()});
@@ -891,13 +1042,26 @@ document.addEventListener('submit',e=>{e.preventDefault();const fd=Object.fromEn
 
 /* ---------- start ---------- */
 async function init(){applyTheme();applyPalette();render();
-  try{if(window.claude&&claude.use){
-    const r=await withTimeout((async()=>{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return null;const id=await u.id();return id?cloud(db,id):null})(),10000);
-    if(r){Back=r;S.mode='cloud'}}}catch(e){}
-  try{for(const k of['players','formats','matches'])S[k]=await withTimeout(Back.list(k),10000)}
-  catch(e){Back=Local;S.mode='local';for(const k of['players','formats','matches'])S[k]=await Local.list(k);toast('Could not reach your account storage')}
+  let hashLogin=null;
+  if(IN_CLAUDE){
+    try{
+      const r=await withTimeout((async()=>{const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return null;const id=await u.id();return id?cloud(db,id):null})(),10000);
+      if(r){Back=r;S.mode='cloud'}}catch(e){}}
+  else{
+    Auth.load();const h=takeHash();
+    if(h){try{const u=await sbRaw('/auth/v1/user',{token:h.access_token});Auth.set(sbSession({access_token:h.access_token,refresh_token:h.refresh_token,expires_in:h.expires_in,user:u}));hashLogin=h.type}catch(e){toast('That link has expired. Please try again.')}}
+    if(Auth.s){Back=acct(Auth.s.user.id);S.mode='account'}}
+  try{for(const k of KINDS)S[k]=await withTimeout(Back.list(k),10000)}
+  catch(e){Back=Local;S.mode='local';for(const k of KINDS)S[k]=await Local.list(k);toast('Could not reach your account storage')}
   S.matches=S.matches.filter(m=>m&&m.p&&m.f&&Array.isArray(m.pts));
-  S.ready=true;render()}
+  S.ready=true;
+  if(hashLogin==='recovery'){S.recovery=true;S.view='resetpw'}
+  render();
+  if(hashLogin&&hashLogin!=='recovery')await afterAuth(true);
+  if(S.mode==='account'){Sync.run();
+    window.addEventListener('online',()=>Sync.kick());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)Sync.kick()});
+    setInterval(()=>{if(!document.hidden&&S.view!=='live')Sync.run()},30000)}}
 init();
 }
 </script>
