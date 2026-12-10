@@ -4,18 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Courtside Tracker</title>
-<meta name="theme-color" content="#1c4f8a">
-<meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Courtside">
-
-
-
-
-
 <meta name="claude:search" content="A tennis match tracker for competitive junior tennis. You add players and scoring formats, start a match, and tap who won each point while it keeps the score, the server and detailed stats such as aces, errors and serve percentages. It looks like a courtside scoreboard in court blue and ball yellow, with a mini court showing who serves from which side, a momentum strip of recent points, broadcast-style comparison bars, and light and dark modes. Also called a tennis scorekeeper, match charting app or tennis stats tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -36,6 +24,13 @@ button{cursor:pointer;border:0;background:none}
 .num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<meta name="theme-color" content="#1c4f8a">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Courtside">
 </head>
 <body>
 <style>
@@ -49,6 +44,9 @@ header{background:var(--court);color:#fff;position:sticky;top:0;z-index:5}
 .hd h1 b{color:#d7f03c;font-weight:800}
 .sub{font-size:12px;line-height:1.2;margin-top:3px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not([data-v=home]) .sub{display:none}
+.shd{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2fd06a;margin-left:6px;box-shadow:0 0 6px #2fd06a}
+a.btn{text-decoration:none;color:inherit}
+.wtop{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.wst{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}.wst .shd{margin:0}.wold{color:var(--mut);text-transform:none;letter-spacing:0;font-weight:600}
 .chip:disabled{opacity:.35}
 body:not([data-v=home]) .hd h1{font-size:clamp(14px,4.4vw,20px)}
 .hd h1{padding-right:.2em}
@@ -124,6 +122,7 @@ main.live>.cm.hc{flex:1 1 auto}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
 .tile{aspect-ratio:1/1;max-height:190px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:19px}
 .tile svg{width:46px;height:46px;margin-bottom:4px}.tile small{font-size:13px;font-weight:400;color:var(--mut);margin-top:-4px}
+.tiles.one{grid-template-columns:1fr}.tiles.one .tile{aspect-ratio:auto;height:84px;flex-direction:row;gap:14px;font-size:22px}.tiles.one .tile svg{margin:0}
 .tile.pri{background:var(--court);border-color:var(--court);color:#fff}
 .srows{margin-top:6px}.srows .drow{border-top:1px solid var(--line);padding:6px 0}.srows .drow:first-child{border-top:0}.dl{color:var(--mut);font-size:12px}.drow{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;font-weight:600}.drow small{display:block;color:var(--mut);font-size:12px;font-weight:400}
 .sw{width:52px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative;flex:none;padding:0}.sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}.sw.on{background:var(--court)}.sw.on i{transform:translateX(20px)}.sw:disabled{opacity:.45}
@@ -313,14 +312,16 @@ function hitter(p){if(p.e==='W'||p.e==='A')return p.w;if(p.e==='FE'||p.e==='UE'|
 function stats(m,filter){
   const{info}=replay(m);
   const z=()=>({sp:0,spw:0,f1:0,f1w:0,s2:0,s2w:0,ace:0,df:0,np:0,npw:0,bpo:0,bpw:0,rp:0,rpw:0,win:0,ue:0,fe:0,tot:0,bk:{}});
-  const s=[z(),z()];let det=0,srvK=0;
+  const s=[z(),z()];let det=0,srvK=0,ad=0;
   const inc=(o,k)=>{o[k]=(o[k]||0)+1};
   m.pts.forEach((p,i)=>{const n=info[i];if(!n)return;if(filter!=='all'&&n.set!==+filter)return;
     const v=n.srv,r=1-v,w=p.w;
     s[w].tot++;s[v].sp++;if(w===v)s[v].spw++;s[r].rp++;if(w===r)s[r].rpw++;
     if(n.bp){s[r].bpo++;if(w===r)s[r].bpw++}
     if(p.sv){srvK++;if(p.sv===1){s[v].f1++;if(w===v)s[v].f1w++}else{s[v].s2++;if(w===v)s[v].s2w++}}
-    if(p.e){det++;
+    if(p.sv||p.e==='W'||p.e==='UE'||p.e==='FE')det++;
+    if(p.e==='A'||p.e==='DF')ad++;
+    if(p.e){
       if(p.e==='A')s[v].ace++;else if(p.e==='DF')s[v].df++;else if(p.e==='W')s[w].win++;else if(p.e==='UE')s[1-w].ue++;else if(p.e==='FE')s[1-w].fe++;
       const h=hitter(p);
       if(h!==null&&(p.e==='W'||p.e==='UE'||p.e==='FE')){const b=s[h].bk;const k=p.e==='W'?'W':'E';
@@ -328,7 +329,7 @@ function stats(m,filter){
     }
     for(const i2 of[0,1]){const h=hitter(p);const at=!!p['n'+i2]||(h===i2&&(p.sh==='V'||p.sh==='OH'));if(at){s[i2].np++;if(w===i2)s[i2].npw++}}
   });
-  return{s,det,srvK};
+  return{s,det,srvK,ad};
 }
 /*END ENGINE*/
 </script>
@@ -371,12 +372,12 @@ function cloud(db,uid){const c=k=>db.collection('data/users/'+uid+'/lists/'+k);r
 let Back=Local;
 const withTimeout=(p,ms)=>{let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
 const pending=new Map(),busy=new Set();
-function save(k,o){const key=k+'/'+o.id;pending.set(key,{k,o});flush(key)}
+function save(k,o){const key=k+'/'+o.id;pending.set(key,{k,o});flush(key);if(k==='matches'&&Share.on(o.id))Share.push(o.id)}
 async function flush(key){if(busy.has(key))return;busy.add(key);
   try{while(pending.has(key)){const{k,o}=pending.get(key);pending.delete(key);await Back.put(k,o)}}
   catch(e){toast('Could not save. Check your connection.')}
   finally{busy.delete(key)}}
-async function remove(k,id){S[k]=S[k].filter(x=>x.id!==id);try{await Back.del(k,id)}catch(e){toast('Could not delete. Try again.')}}
+async function remove(k,id){S[k]=S[k].filter(x=>x.id!==id);if(k==='matches')Share.drop(id);try{await Back.del(k,id)}catch(e){toast('Could not delete. Try again.')}}
 
 /* ---------- Supabase account (web build): email sign-in, offline copy, background sync ---------- */
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
@@ -453,14 +454,44 @@ const Sync={state:'idle',running:null,again:false,
       B.L.write(k,loc)}
     if(changed&&S.view!=='live'){for(const k of KINDS)S[k]=Object.values(B.L.read(k));S.matches=S.matches.filter(m=>m&&m.p&&m.f&&Array.isArray(m.pts));
       const ae=document.activeElement;if(['home','history','players','settings'].includes(S.view)&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))render()}}};
+
+/* ---------- live score sharing: scorer pushes a small snapshot, viewers poll a token-gated function ---------- */
+S.sfirst=true;try{S.sfirst=localStorage.getItem('cs:sfirst')!=='0'}catch(e){}
+const Share={map:{},loaded:false,flight:null,t:null,
+  on(id){const x=this.map[id];return !!(x&&x.active)},
+  url(tok){return location.origin+location.pathname+'?w='+tok},
+  snap(m){const nm=n=>S.sfirst?String(n||'').trim().split(/\s+/)[0]:String(n||'');
+    return{v:1,p:m.p.map(x=>({name:nm(x.name),hand:x.hand})),f:m.f,toss:m.toss,pts:m.pts.map(p=>{const o={w:p.w};if(p.e)o.e=p.e;return o}),end:m.end||null,tour:m.tour||'',round:m.round||'',date:m.date||'',status:m.status||'live'}},
+  row(m){const done=m.status==='done';return{user_id:Back.uid,match_id:m.id,snapshot:this.snap(m),active:true,ended:done,expires_at:new Date(Date.now()+2*864e5).toISOString()}},
+  async load(){if(!(Back&&Back.uid))return;try{const rows=await sbApi('/rest/v1/live_shares?select=match_id,token,active');const mp={};for(const r of rows||[])mp[r.match_id]={token:r.token,active:r.active};this.map=mp;this.loaded=true}catch(e){}},
+  async start(m){const r=await sbApi('/rest/v1/live_shares?on_conflict=user_id,match_id',{method:'POST',body:[this.row(m)],headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
+    const x=Array.isArray(r)?r[0]:r;this.map[m.id]={token:x.token,active:true}},
+  push(id){if(!this.on(id))return;clearTimeout(this.t);this.t=setTimeout(()=>this.send(id),700)},
+  async send(id){if(!this.on(id)||!(Back&&Back.uid))return;if(this.flight){this.again=id;return}
+    const m=byId('matches',id);if(!m)return;
+    this.flight=(async()=>{try{await sbApi('/rest/v1/live_shares?on_conflict=user_id,match_id',{method:'POST',body:[this.row(m)],headers:{Prefer:'resolution=merge-duplicates,return=minimal'}});this.err=false}catch(e){this.err=true}finally{this.flight=null;if(this.again){const a=this.again;this.again=null;this.push(a)}}})();return this.flight},
+  async stop(id){const x=this.map[id];if(!x)return;x.active=false;if(this.flight)try{await this.flight}catch(e){}
+    await sbApi('/rest/v1/live_shares?match_id=eq.'+encodeURIComponent(id),{method:'PATCH',body:{active:false},headers:{Prefer:'return=minimal'}})},
+  async drop(id){if(!this.map[id])return;delete this.map[id];try{await sbApi('/rest/v1/live_shares?match_id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}})}catch(e){}}};
+/* viewer page: opened with ?w=<token>, needs no account */
+const Watch={tok:null,timer:null,fails:0,
+  start(tok){this.tok=tok;S.watch={state:'loading'};document.addEventListener('visibilitychange',()=>{if(!document.hidden)Watch.tick()});this.tick()},
+  build(sn){return{id:'w',p:sn.p||[],f:sn.f,toss:sn.toss,pts:sn.pts||[],end:sn.end||null,tour:sn.tour,round:sn.round,date:sn.date,status:sn.status}},
+  async tick(){clearTimeout(this.timer);
+    try{const r=await sbRaw('/rest/v1/rpc/get_live',{method:'POST',body:{p_token:this.tok}});this.fails=0;
+      if(!r||!r.snapshot)S.watch={state:'gone'};else S.watch={state:'ok',m:this.build(r.snapshot),t:Date.parse(r.updated_at)||Date.now(),ended:!!r.ended}}
+    catch(e){this.fails++;if(!S.watch||S.watch.state==='loading'){if(this.fails>2)S.watch={state:'error'}}else S.watch.net=true}
+    if(S.view==='watch')render();
+    const w=S.watch||{},next=w.state==='ok'&&w.ended?20000:w.state==='gone'?15000:3000+Math.min(this.fails,5)*2000;
+    this.timer=setTimeout(()=>this.tick(),next)}};
 async function loadFrom(B){for(const k of KINDS)S[k]=await B.list(k);S.matches=S.matches.filter(m=>m&&m.p&&m.f&&Array.isArray(m.pts))}
 async function afterAuth(isNew){const B=acct(Auth.s.user.id);
   let n=0;const g={};for(const k of KINDS){g[k]=Local.read(k);n+=Object.keys(g[k]).length}
   if(n&&(isNew||await ask('Add the '+n+' item'+(n>1?'s':'')+' saved on this device to your account?','Add them'))){
     for(const k of KINDS)for(const o of Object.values(g[k]))await B.put(k,o);
     for(const k of KINDS)try{localStorage.removeItem('cs:'+k)}catch(e){}}
-  Back=B;S.mode='account';await loadFrom(B);S.stack=[];S.ui=null;S.draft=null;go('home',null,false);Sync.run();toast(isNew?'Account ready':'Signed in')}
-async function leaveAccount(){const B=Back;B.clear();Auth.set(null);Back=Local;S.mode='local';await loadFrom(Local);S.stack=[];S.ui=null;S.draft=null;go('home',null,false)}
+  Back=B;S.mode='account';await loadFrom(B);Share.load();S.stack=[];S.ui=null;S.draft=null;go('home',null,false);Sync.run();toast(isNew?'Account ready':'Signed in')}
+async function leaveAccount(){const B=Back;Share.map={};Share.loaded=false;B.clear();Auth.set(null);Back=Local;S.mode='local';await loadFrom(Local);S.stack=[];S.ui=null;S.draft=null;go('home',null,false)}
 async function doSignOut(){const B=Back;if(!B.uid)return;
   await Promise.race([Sync.run(),new Promise(r=>setTimeout(r,4000))]);
   const n=Sync.pendingN();if(n&&!await ask(n+' change'+(n>1?'s have':' has')+' not synced yet and will be lost. Sign out anyway?','Sign out'))return;
@@ -519,7 +550,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.0.2';
+const VERSION='2.2';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -545,10 +576,10 @@ function go(v,arg=null,push=true){
   render()}
 window.addEventListener('popstate',e=>{const st=e.state;if(!st||typeof st.v!=='string')return;
   const md=document.getElementById('modal');
-  if(S.viewOpen||S.endOpen||(md&&md.classList.contains('on'))){ /* Back closes an open sheet or dialog first */
+  if(S.viewOpen||S.endOpen||S.shareOpen||(md&&md.classList.contains('on'))){ /* Back closes an open sheet or dialog first */
     H.idx=(st.idx||0)+1;try{history.pushState(hsnap(),'')}catch(err){}
     if(md&&md.classList.contains('on')){const no=document.getElementById('mno');if(no)no.click()}
-    S.viewOpen=false;S.endOpen=false;render();return}
+    S.viewOpen=false;S.endOpen=false;S.shareOpen=false;render();return}
   H.idx=st.idx||0;S.view=st.v;S.arg=st.a;S.stack=(st.st||[]).map(x=>[x[0],x[1]]);if(S.draft)S.draft.pendingSlot=null;window.scrollTo(0,0);render()});
 function back(){if(S.draft)S.draft.pendingSlot=null;if(H.ok&&H.idx>0){history.back();return}const p=S.stack.pop();if(p){S.view=p[0];S.arg=p[1]}else{S.view='home';S.arg=null}render()}
 const ago=t=>{if(!t)return'';const mi=Math.floor((Date.now()-t)/6e4);if(mi<2)return'just now';if(mi<60)return mi+' min ago';const hr=Math.floor(mi/60);if(hr<24)return hr+' hr ago';const dd=Math.floor(hr/24);return dd===1?'yesterday':dd+' days ago'};
@@ -559,11 +590,11 @@ function matchLine(m){const st=matchState(m);const sc=scoreStr(st,st.done&&st.wi
 const sortMatches=a=>[...a].sort((x,y)=>(y.date||'').localeCompare(x.date||'')||(y.created||0)-(x.created||0));
 /* One list of stats, shared by the screen, the copy button and the CSV files.
    Each value is {n} for a count, {n,d} for made/total, or {na:true} when not recorded. */
-function statRows(m,filter){const{s,det,srvK}=stats(m,filter);
+function statRows(m,filter){const{s,det,srvK,ad}=stats(m,filter);
   const C=n=>({n}),F=(n,d)=>({n,d}),NA={na:true};
   const R=(label,dir,fn)=>({label,dir,a:fn(s[0]),b:fn(s[1])});
   const main=[
-    R('Aces','hi',x=>det?C(x.ace):NA),R('Double faults','lo',x=>det||srvK?C(x.df):NA),
+    R('Aces','hi',x=>det||ad?C(x.ace):NA),R('Double faults','lo',x=>det||ad||srvK?C(x.df):NA),
     R('First serve % in','hi',x=>srvK?F(x.f1,x.f1+x.s2):NA),R('Win % on 1st serve','hi',x=>srvK?F(x.f1w,x.f1):NA),R('Win % on 2nd serve','hi',x=>srvK?F(x.s2w,x.s2):NA),
     R('Net points won','hi',x=>det?F(x.npw,x.np):NA),R('Break points won','hi',x=>F(x.bpw,x.bpo)),
     R('Service points won','hi',x=>F(x.spw,x.sp)),R('Receiving points won','hi',x=>F(x.rpw,x.rp)),
@@ -573,7 +604,7 @@ function statRows(m,filter){const{s,det,srvK}=stats(m,filter);
     ['Volley winners','WV','hi'],['Overhead winners','WOH','hi'],['Drop shot winners','WDS','hi'],['Lob winners','WLB','hi'],['Return winners','WRT','hi'],
     ['Groundstroke errors','EGS','lo'],['Volley errors','EV','lo'],['Overhead errors','EOH','lo'],['Return errors','ERT','lo'],['Errors into the net','DN','lo'],['Errors long','DL','lo'],['Errors wide','DW','lo']];
   const shots=B.filter(([,k])=>s[0].bk[k]||s[1].bk[k]).map(([l,k,d])=>R(l,d,x=>C(x.bk[k]||0)));
-  return{main,shots,det}}
+  return{main:main.filter(r=>!(r.a.na&&r.b.na)&&!(r.a.d===0&&r.b.d===0)),shots,det}}
 const pct=(n,d)=>d?Math.round(n*100/d):'';
 function cell(x){if(x.na)return{t:'—',v:null};if(x.d===undefined)return{t:String(x.n),v:x.n};return x.d?{t:`${x.n}/${x.d} (${pct(x.n,x.d)}%)`,v:x.n/x.d}:{t:'0/0',v:null}}
 
@@ -729,8 +760,8 @@ V.home=()=>{const live=S.matches.filter(m=>!matchState(m).done);
   <label class="f">Player 2<input type="text" name="q1" placeholder="e.g. Sam Chen" autocomplete="off" required></label>
   <button class="btn pri" type="submit" style="min-height:56px;font-size:18px">Start scoring</button><p class="note" style="margin:0">Player 1 serves first. Standard format: two sets and a 10-point match tiebreak. You can change anything later.</p></form>
   <div class="or"><span>or</span></div><button class="btn" data-act="sample" style="min-height:52px">See a sample match</button>`;
-  return`<div class="tiles"><button class="tile pri" data-act="go" data-v="newMatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="14.5" cy="9.5" rx="4.6" ry="6.6" transform="rotate(45 14.5 9.5)"/><path d="M18.46 5.54 10.54 13.46M17.26 12.26 11.74 6.74"/><path d="M9.8 14.2 7.2 16.8"/><path d="M7.2 16.8 4.4 19.6" stroke-width="3.2"/><circle cx="19.2" cy="18.6" r="2.1"/></svg><span>New match</span></button>
-  <button class="tile" data-act="go" data-v="players"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M3 19.5c.8-3.3 3.2-5 6-5s5.2 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.3c2.3.2 3.9 1.7 4.5 4.2"/></svg><span>Players</span><small>${S.players.length} player${S.players.length===1?'':'s'}</small></button></div>
+  return`<div class="tiles one"><button class="tile pri" data-act="go" data-v="newMatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="14.5" cy="9.5" rx="4.6" ry="6.6" transform="rotate(45 14.5 9.5)"/><path d="M18.46 5.54 10.54 13.46M17.26 12.26 11.74 6.74"/><path d="M9.8 14.2 7.2 16.8"/><path d="M7.2 16.8 4.4 19.6" stroke-width="3.2"/><circle cx="19.2" cy="18.6" r="2.1"/></svg><span>New match</span></button>
+</div>
   ${live.length?'<h3>In progress</h3><div class="list">'+live.map(m=>`<div class="item lv">${avs(m)}<button class="g" style="text-align:left;padding:0" data-act="go" data-v="live" data-id="${esc(m.id)}"><div class="t">${esc(matchLine(m))}</div><div class="s">${esc(m.tour||'Match')} · ${esc(fmtDate(m.date))} · Last played ${esc(ago(m.updated||m.created))}</div></button><div class="mini"><button class="btn sm pri" data-act="go" data-v="live" data-id="${esc(m.id)}">Resume</button><button class="btn sm danger" data-act="delMatch" data-id="${esc(m.id)}">Remove</button></div></div>`).join('')+'</div>':''}
   <h3>Recent matches</h3><div class="list">${recent.length?recent.map(m=>`<button class="item" data-act="go" data-v="summary" data-id="${esc(m.id)}">${avs(m)}<div class="g"><div class="t">${esc(matchLine(m))}</div><div class="s">${esc([m.tour,fmtDate(m.date)].filter(Boolean).join(' · '))}</div></div>›</button>`).join(''):'<div class="empty">Finished matches will show up here.</div>'}</div>
   ${S.matches.some(m=>m.sample)?'':'<button class="btn" data-act="sample" style="margin-top:14px">See a sample match</button>'}
@@ -796,6 +827,31 @@ function endSheet(m){const D=S.endD||{w:null,why:'ret'};
   <div><small class="dl">Who won?</small><div class="chips" style="margin-top:6px">${[0,1].map(i=>`<button class="chip ${D.w===i?'on':''}" data-act="endw" data-w="${i}">${esc(m.p[i].name)}</button>`).join('')}</div></div>
   <div><small class="dl">Reason</small><div class="chips" style="margin-top:6px">${[['ret','Retired'],['def','Default'],['time','Time limit']].map(([v,l])=>`<button class="chip ${D.why===v?'on':''}" data-act="endwhy" data-why="${v}">${l}</button>`).join('')}</div></div>
   <div class="grid2"><button class="btn" data-act="endcancel">Cancel</button><button class="btn pri" data-act="endsave">Save result</button></div></div></div>`}
+const swRow=(act,on,label,sub)=>`<div class="drow"><span>${label}${sub?`<small>${sub}</small>`:''}</span><button class="sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}"><i></i></button></div>`;
+function shareSheet(m){const sh=Share.map[m.id],on=Share.on(m.id);let body;
+  if(S.mode!=='account')body=`<p class="note">Live score links need a free account. Family and friends then follow the match in their phone's browser, with no app and no sign-up.</p><button class="btn pri" data-act="authgo" data-m="up">Create account</button>`;
+  else if(!on)body=`<p class="note">Friends and family get a link that shows this match's score live in their phone's browser. They need no app and no account.</p>${swRow('sfirst',S.sfirst,'First names only','Hides last names on the shared page')}<button class="btn pri" data-act="shareStart">Start sharing</button>`;
+  else body=`<p class="note">Anyone with this link can watch this match live. Share it only with people you trust.</p><input type="text" readonly id="shareLink" aria-label="Live score link" value="${esc(Share.url(sh.token))}"><div class="grid2"><button class="btn pri" data-act="shareCopy">Copy link</button><button class="btn" data-act="shareSend">Share…</button></div>${swRow('sfirst',S.sfirst,'First names only','Hides last names on the shared page')}<button class="btn danger" data-act="shareStop">Stop sharing</button>`;
+  return`<div class="ov" data-act="shareClose"><div class="dsheet" data-act="noop" role="dialog" aria-label="Share live score"><b style="font-size:18px">Share live score</b>${body}<button class="btn" data-act="shareClose">Done</button></div></div>`}
+const lastPoint=m=>{const p=m.pts[m.pts.length-1];if(!p)return'';const E={A:'ace',DF:'double fault',W:'winner',FE:'forced error',UE:'unforced error'};
+  return`${m.p[p.w].name} won the point${p.e?' ('+E[p.e]+')':''}`};
+V.watch=()=>{const W=S.watch||{state:'loading'};
+  const cta=`<a class="btn" href="./" style="margin-top:18px">Track your own matches with Courtside Tracker</a>`;
+  if(W.state==='loading')return'<p class="note">Loading the match…</p>';
+  if(W.state==='error')return`<div class="empty">Cannot reach the live score right now. Check your connection.</div>${cta}`;
+  if(W.state==='gone')return`<div class="empty">This live link is not active. The match may be over, or sharing was turned off.</div>${cta}`;
+  const m=W.m,{st,info}=replay(m),f=m.f,pt=ptText(st,f),sv=curSrv(st);
+  let flag='';if(!st.done){if(st.tb)flag=st.tb.m?'Match tiebreak':'Tiebreak';else if(isBP(st,f))flag='Break point';else if(st.p[0]>=3&&st.p[1]>=3)flag=f.noAd?'Deciding point':st.p[0]===st.p[1]?'Deuce':'Advantage'}
+  const rows=[0,1].map(i=>`<div class="brow p${i}"><span class="nm">${av(m,i)}<span class="t">${esc(m.p[i].name)}</span>${!st.done&&sv===i?BALL:''}</span>
+    <span class="sets num">${st.sets.map(x=>`<span class="${x.m?(x.tb[i]>x.tb[1-i]?'won':''):(x.g[i]>x.g[1-i]?'won':'')}">${x.m?x.tb[i]:x.g[i]}${x.tb&&!x.m?`<sup>${x.tb[i]}</sup>`:''}</span>`).join('')}${!st.done&&!(st.tb&&st.tb.m)?`<span class="cur">${st.g[i]}</span>`:''}</span>
+    <span class="pt num">${st.done?(st.winner===i?'✓':''):esc(pt[i])}</span></div>`).join('');
+  const age=Date.now()-W.t,live=!st.done&&age<120000;
+  const chip=st.done?'<span class="wst">Final</span>':live?'<span class="wst"><i class="shd"></i>Live</span>':`<span class="wst wold">Last update ${esc(ago(W.t))}</span>`;
+  const meta=[m.tour,{R64:'Round of 64',R32:'Round of 32',R16:'Round of 16',QF:'Quarterfinal',SF:'Semifinal',F:'Final',Practice:'Practice',Group:'Group',Consolation:'Consolation'}[m.round],fmtDate(m.date)].filter(Boolean).join(' · ');
+  return`<div class="wtop">${chip}${W.net?'<span class="note">Reconnecting…</span>':''}</div>
+  <div class="board">${rows}<div class="bmeta"><span class="mt">${esc(meta||'Match')} · Set ${Math.min(st.set+1,m.f.sets)}</span><span class="flag">${esc(flag)}</span></div></div>
+  ${st.done?`<p class="done" style="margin:12px 0">${esc(matchLine(m))}</p>`:`<p class="note" style="margin:12px 0 0">${esc(lastPoint(m))}</p>`}
+  <div class="cm" style="margin-top:12px">${momentum(m,info)}</div>${cta}`};
 function displaySheet(m){
   const sw=(act,on,label,sub,dis)=>`<div class="drow"><span>${label}${sub?`<small>${sub}</small>`:''}</span><button class="sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}"${dis?' disabled':''}><i></i></button></div>`;
   const cdis=m.mode==='detailed'||!can('courtview'),csub=!can('courtview')?'Pro feature':m.mode==='detailed'?'Simple mode only':'';
@@ -803,6 +859,7 @@ function displaySheet(m){
   <div><small class="dl">Tracking</small><div class="chips" style="margin-top:6px"><button class="chip ${m.mode==='simple'?'on':''}" data-act="mode" data-m="simple">Simple</button><button class="chip ${m.mode==='detailed'?'on':''}" data-act="mode" data-m="detailed">Detailed</button></div></div>
   ${sw('mom',S.mom,'Momentum strip','Last points, as dots')}${sw('vis',S.vis&&!cdis,'Court view',csub,cdis)}${sw('netset',S.net&&m.mode==='detailed','At-net buttons','Detailed mode only',m.mode!=='detailed')}
   <p class="note" style="margin:0">Saved as your defaults. Change them any time in Settings.</p>
+  ${IN_CLAUDE?'':`<button class="btn" data-act="shareOpen">Share live score${Share.on(m.id)?' · On':''}</button>`}
   <button class="btn pri" data-act="vclose">Done</button>${m.pts.length?'<button class="btn danger" data-act="endEarly">End match early…</button>':''}</div></div>`}
 V.live=()=>{const m=byId('matches',S.arg);if(!m)return V.home();
   const{st,info}=replay(m),f=m.f,pt=ptText(st,f),sv=curSrv(st),ui=S.ui||(S.ui=freshUI());
@@ -813,12 +870,12 @@ V.live=()=>{const m=byId('matches',S.arg);if(!m)return V.home();
   const inStep=!st.done&&m.mode==='detailed'&&ui.step!=='serve';
   let ctrl='';
   if(st.done)ctrl=`<div class="done">Match over: ${esc(matchLine(m))}</div><button class="btn pri" data-act="go" data-v="summary" data-id="${esc(m.id)}">View match stats</button>`;
-  else if(m.mode==='simple')ctrl=`<div class="bigs">${[0,1].map(i=>bigBtn(m,i)).join('')}</div>`;
+  else if(m.mode==='simple')ctrl=`<div class="srv"><span class="lbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${esc(m.p[sv].name.split(" ")[0])}</b> serving</span><button class="chip" data-act="sdf">Double fault</button><button class="chip" data-act="sace">Ace</button></div><div class="bigs">${[0,1].map(i=>bigBtn(m,i)).join('')}</div>`;
   else ctrl=detailCtrl(m,sv);
-  return`<div class="board">${rows}<div class="bmeta"><span class="mt">${esc(m.tour||'Match')} · Set ${Math.min(st.set+1,m.f.sets)}</span><span class="flag">${esc(flag)}</span>${st.done?'':`<button class="vbtn" data-act="view" aria-label="Display options"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>View</button>`}</div></div>
+  return`<div class="board">${rows}<div class="bmeta"><span class="mt">${esc(m.tour||'Match')} · Set ${Math.min(st.set+1,m.f.sets)}</span><span class="flag">${esc(flag)}</span>${st.done?'':`<button class="vbtn" data-act="view" aria-label="Display options"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>View${Share.on(m.id)?'<span class="shd" aria-label="Sharing live"></span>':''}</button>`}</div></div>
   ${inStep?`<div class="sheet">${ctrl}</div>`:`${showCard(m)&&!st.done?courtCard(m,st,info,ui):''}
   <div class="ctrl${!st.done&&!showCourt(m)?' fill':''}">${ctrl}</div>`}
-  <div class="bar"><div class="in"><button class="btn" data-act="undo" ${m.pts.length||ui.step!=='serve'||ui.sv===2?'':'disabled'}>Undo</button><button class="btn" data-act="go" data-v="summary" data-id="${esc(m.id)}">Stats</button><button class="btn" data-act="home">Leave</button></div></div>${S.viewOpen&&!st.done?displaySheet(m):''}${S.endOpen&&!st.done?endSheet(m):''}`};
+  <div class="bar"><div class="in"><button class="btn" data-act="undo" ${m.pts.length||ui.step!=='serve'||ui.sv===2?'':'disabled'}>Undo</button><button class="btn" data-act="go" data-v="summary" data-id="${esc(m.id)}">Stats</button><button class="btn" data-act="home">Leave</button></div></div>${S.viewOpen&&!st.done?displaySheet(m):''}${S.endOpen&&!st.done?endSheet(m):''}${S.shareOpen?shareSheet(m):''}`};
 const freshUI=()=>({step:'serve',sv:1,n0:false,n1:false});
 function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
   if(ui.step==='serve')return`<div class="srv"><span class="lbl"><b>${ui.sv===1?'1st serve':'2nd serve'}</b> ${N(sv)}</span><button class="chip" data-act="fault">${ui.sv===1?'Fault':'Double fault'}</button><button class="chip" data-act="ace">Ace</button></div>
@@ -883,7 +940,7 @@ V.summary=()=>{const m=byId('matches',S.arg);if(!m)return V.history();
   ${ins.length?`<div class="ins"><h3>Key takeaways</h3>${ins.map(([i,t])=>`<div class="in-r">${av(m,i)}<span><b>${esc(m.p[i].name.split(' ')[0])}</b> ${esc(t)}</span></div>`).join('')}</div>`:''}
   <div class="sth"><span class="who">${av(m,0)}<span>${esc(m.p[0].name)}</span></span><span class="who r"><span>${esc(m.p[1].name)}</span>${av(m,1)}</span></div>
   <div>${body}</div>
-  ${det?'':'<p class="note">Aces, errors, winners and serve stats appear for points recorded in Detailed mode.</p>'}
+  ${det?'':'<p class="note">Winners, errors and serve stats appear once points are tracked in Detailed mode.</p>'}
   ${bk?`<h3>Shot breakdown</h3><div>${bk}</div>`:''}
   <div class="list" style="margin-top:22px">${st.done?'':`<button class="btn pri" data-act="go" data-v="live" data-id="${esc(m.id)}">Resume match</button>`}
   <button class="btn" data-act="csvMatch" data-id="${esc(m.id)}">Download stats (CSV)</button>
@@ -933,10 +990,10 @@ V.settings=()=>`<h2>Settings</h2>
   <p class="note" style="text-align:center;margin-top:18px">${BRAND} v${VERSION}</p>`;
 
 function render(){
-  if(S.view!=='live'){S.viewOpen=false;S.endOpen=false}
+  if(S.view!=='live'){S.viewOpen=false;S.endOpen=false;S.shareOpen=false}
   const roots=['home','newMatch','history','players','settings'];
-  $('#back').hidden=roots.includes(S.view)&&!S.stack.length||S.view==='home';
-  $('#tabs').hidden=S.view==='live';document.body.dataset.v=S.view;
+  $('#back').hidden=roots.includes(S.view)&&!S.stack.length||S.view==='home'||S.view==='watch';
+  $('#tabs').hidden=S.view==='live'||S.view==='watch';document.body.dataset.v=S.view;
   app.classList.toggle('live',S.view==='live');
   const owner={player:'players',h2h:'players',card:'history',format:'settings',formats:'settings',summary:'history',auth:'settings',resetpw:'settings'}[S.view]||S.view;
   document.querySelectorAll('.tab').forEach(t=>{const on=t.dataset.v===owner;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
@@ -960,6 +1017,8 @@ function commit(extra){const m=byId('matches',S.arg),ui=S.ui;
 }
 function liveAct(a,el){const m=byId('matches',S.arg),ui=S.ui;if(!m)return;const sv=curSrv(replay(m).st);
   if(a==='pt'){const w=+el.dataset.w;if(m.mode==='simple')return commit({w});ui.w=w;ui.step='end';return render()}
+  if(a==='sace')return commit({w:sv,e:'A'});
+  if(a==='sdf')return commit({w:1-sv,e:'DF'});
   if(a==='ace')return commit({w:sv,e:'A',sv:ui.sv});
   if(a==='fault'){if(ui.sv===1){ui.sv=2;return render()}return commit({w:1-sv,e:'DF',sv:2})}
   if(a==='net'){const k='n'+el.dataset.i;ui[k]=!ui[k];return render()}
@@ -988,6 +1047,14 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   if(a==='delacct')return doDeleteAccount();
   if(a==='nudgex'){try{localStorage.setItem('cs:nudge','1')}catch(err){}return render()}
   if(a==='doImport')return doImport();
+  if(a==='shareOpen'){S.viewOpen=false;S.shareOpen=true;render();if(S.mode==='account'&&!Share.loaded){await Share.load();render()}return}
+  if(a==='shareClose'){S.shareOpen=false;return render()}
+  if(a==='sfirst'){S.sfirst=!S.sfirst;try{localStorage.setItem('cs:sfirst',S.sfirst?'1':'0')}catch(err){}Share.push(S.arg);return render()}
+  if(a==='shareStart'){const m=byId('matches',S.arg);if(!m)return;try{await Share.start(m);render();toast('Sharing is on')}catch(err){toast(err.status?authMsg(err):'No connection. Try again when you are online.')}return}
+  if(a==='shareStop'){try{await Share.stop(S.arg);render();toast('Sharing stopped')}catch(err){toast('Could not stop sharing. Try again.');Share.map[S.arg]&&(Share.map[S.arg].active=true)}return}
+  if(a==='shareCopy'){const x=Share.map[S.arg];if(x)copy(Share.url(x.token),'Link copied');return}
+  if(a==='shareSend'){const x=Share.map[S.arg],m=byId('matches',S.arg);if(!x||!m)return;const u=Share.url(x.token);
+    if(navigator.share){try{await navigator.share({title:'Live tennis score',text:'Follow the match live:',url:u})}catch(err){if(!err||err.name!=='AbortError')copy(u,'Link copied')}}else copy(u,'Link copied');return}
   if(a==='home'){S.stack=[];S.ui=null;S.draft=null;return go('home',null,false)}
   if(a==='tab'){S.stack=[];S.ui=null;S.draft=null;S.filter='all';return go(el.dataset.v,null,false)}
   if(a==='csvMatch'){const m=byId('matches',el.dataset.id);if(m)download(fileSafe(`${m.date} ${m.p[0].name} vs ${m.p[1].name}`)+'.csv',matchCsv(m));return}
@@ -1061,6 +1128,8 @@ document.addEventListener('submit',e=>{e.preventDefault();const fd=Object.fromEn
 
 /* ---------- start ---------- */
 async function init(){applyTheme();applyPalette();render();
+  const wq=IN_CLAUDE?null:new URLSearchParams(location.search).get('w');
+  if(wq&&/^[a-f0-9]{16,64}$/i.test(wq)){S.mode='viewer';S.ready=true;S.view='watch';render();Watch.start(wq);return}
   let hashLogin=null;
   if(IN_CLAUDE){
     try{
@@ -1078,7 +1147,7 @@ async function init(){applyTheme();applyPalette();render();
   if(H.ok)try{history.replaceState(hsnap(),'')}catch(e){}
   render();
   if(hashLogin&&hashLogin!=='recovery')await afterAuth(true);
-  if(S.mode==='account'){Sync.run();
+  if(S.mode==='account'){Sync.run();Share.load();
     window.addEventListener('online',()=>Sync.kick());
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)Sync.kick()});
     setInterval(()=>{if(!document.hidden&&S.view!=='live')Sync.run()},30000)}}
