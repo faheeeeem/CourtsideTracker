@@ -14,6 +14,7 @@
 
 
 
+
 <meta name="claude:search" content="A tennis match tracker for competitive junior tennis. You add players and scoring formats, start a match, and tap who won each point while it keeps the score, the server and detailed stats such as aces, errors and serve percentages. It looks like a courtside scoreboard in court blue and ball yellow, with a mini court showing who serves from which side, a momentum strip of recent points, broadcast-style comparison bars, and light and dark modes. Also called a tennis scorekeeper, match charting app or tennis stats tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -47,6 +48,7 @@ header{background:var(--court);color:#fff;position:sticky;top:0;z-index:5}
 .hd h1 b{color:#d7f03c;font-weight:800}
 .sub{font-size:12px;line-height:1.2;margin-top:3px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:not([data-v=home]) .sub{display:none}
+.chip:disabled{opacity:.35}
 body:not([data-v=home]) .hd h1{font-size:clamp(14px,4.4vw,20px)}
 .hd h1{padding-right:.2em}
 .acct{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:0 0 14px}.acct>b{display:block;font-size:16px}.acct .note{margin:4px 0 10px}
@@ -516,7 +518,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.0';
+const VERSION='2.0.1';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -644,6 +646,7 @@ function sampleMatch(){
     if(w===v){if(x<.12)p.e='A';else if(x<.5){p.e='W';Object.assign(p,shot())}else if(x<.8){p.e='UE';Object.assign(p,shot(),{d:pick(['N','L','W'])});p.w=v}else{p.e='FE';Object.assign(p,shot(),{d:pick(['N','L','W'])})}
       if(p.e==='UE'||p.e==='FE'){p.w=v;const hs=1-v;void hs}}
     else{if(x<.06){p.e='DF';p.sv=2}else if(x<.46){p.e='W';Object.assign(p,shot())}else if(x<.8){p.e='UE';Object.assign(p,shot(),{d:pick(['N','L','W'])})}else{p.e='FE';Object.assign(p,shot(),{d:pick(['N','L','W'])})}}
+    if(p.sh==='RT'&&hitter(p)===v)p.sh='GS';
     m.pts.push(p)}
   const{st}=replay(m);if(st.done){m.status='done';m.winner=st.winner;m.score=scoreStr(st,st.winner===1)}
   return{pa,pb,m}}
@@ -812,7 +815,7 @@ function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
     <button class="chip" data-act="pick" data-k="e" data-val="FE">Forced error by ${N(l)}</button>
     <button class="chip" data-act="pick" data-k="e" data-val="UE">Unforced error by ${N(l)}</button></div>${foot}`;
   if(ui.step==='stroke')return`<div class="steph">${ui.e==='W'?'Winner':'Error'} by ${N(h)}: which side?</div><div class="opts c2"><button class="chip" data-act="pick" data-k="st" data-val="FH">Forehand</button><button class="chip" data-act="pick" data-k="st" data-val="BH">Backhand</button></div>${foot}`;
-  if(ui.step==='shot')return`<div class="steph">What shot?</div><div class="opts c2">${[['GS','Groundstroke'],['V','Volley'],['OH','Overhead'],['DS','Drop shot'],['LB','Lob'],['RT','Return']].map(([k,t])=>`<button class="chip" data-act="pick" data-k="sh" data-val="${k}">${t}</button>`).join('')}</div>${foot}`;
+  if(ui.step==='shot')return`<div class="steph">What shot?</div><div class="opts c2">${[['GS','Groundstroke'],['V','Volley'],['OH','Overhead'],['DS','Drop shot'],['LB','Lob'],['RT','Return']].map(([k,t])=>`<button class="chip" data-act="pick" data-k="sh" data-val="${k}"${k==='RT'&&h===sv?' disabled title="Only the receiver can hit a return"':''}>${t}</button>`).join('')}</div>${h===sv?'<p class="note" style="margin:8px 0 0">Return is only for the player receiving serve.</p>':''}${foot}`;
   if(ui.step==='dir')return`<div class="steph">Where did the error go?</div><div class="opts c3"><button class="chip" data-act="pick" data-k="d" data-val="N">Net</button><button class="chip" data-act="pick" data-k="d" data-val="L">Long</button><button class="chip" data-act="pick" data-k="d" data-val="W">Wide</button></div>${foot}`;
   return'';}
 
@@ -946,7 +949,7 @@ function liveAct(a,el){const m=byId('matches',S.arg),ui=S.ui;if(!m)return;const 
   if(a==='net'){const k='n'+el.dataset.i;ui[k]=!ui[k];return render()}
   if(a==='cancel'){Object.assign(ui,{step:'serve',w:undefined,e:undefined,st:undefined,sh:undefined});return render()}
   if(a==='commit')return commit({w:ui.w,e:ui.e,st:ui.st,sh:ui.sh,d:ui.d});
-  if(a==='pick'){ui[el.dataset.k]=el.dataset.val;
+  if(a==='pick'){if(el.dataset.k==='sh'&&el.dataset.val==='RT'&&el.disabled)return;ui[el.dataset.k]=el.dataset.val;
     const next={e:'stroke',st:'shot',sh:ui.e==='W'?null:'dir',d:null}[el.dataset.k];
     if(next){ui.step=next;return render()}return commit({w:ui.w,e:ui.e,st:ui.st,sh:ui.sh,d:ui.d})}
   if(a==='undo'&&m.end){delete m.end;m.status='live';delete m.winner;delete m.score;m.updated=Date.now();save('matches',m);toast('Match reopened');return render()}
