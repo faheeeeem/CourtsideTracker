@@ -116,6 +116,7 @@ textarea{min-height:90px;resize:vertical}
 .flag{color:var(--p2b);font-weight:700}
 main.live>.cm.hc{flex:1 1 auto}
 .bmeta{flex-wrap:nowrap;align-items:center}.bmeta .mt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bmeta .flag{white-space:nowrap}
+.vbtn.ibtn{padding:3px 8px;margin:0 6px 0 8px}.vbtn.ibtn .shd{margin-left:4px}
 .vbtn{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:30px;padding:3px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 13px inherit}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-end}
 .dsheet{width:100%;max-width:520px;margin:0 auto;background:var(--bg);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:12px;border:1px solid var(--line)}
@@ -145,6 +146,11 @@ main.live>.cm.hc{flex:1 1 auto}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips .chip{flex:1 1 0}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .opts .chip{min-height:58px;font-size:17px}
+.dirb{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:6px 6px 8px;text-align:center;line-height:1.15}.dirb svg{display:block;border-radius:8px;pointer-events:none}.dirb b{font-size:17px}.dirb small{font-size:11.5px;font-weight:500;color:var(--mut)}
+.nmf{display:grid;gap:14px}.nmf .two,.more .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nmf .two>label{min-width:0}.nmf select{width:100%;min-width:0}
+.morebtn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}.morebtn small.s{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-top:2px}.morebtn i{font-style:normal;color:var(--mut);font-weight:500}.morebtn .car{color:var(--mut);font-size:16px}
+.more{display:grid;gap:12px;padding:2px 0 4px}.more[hidden]{display:none}.chip.same{font-size:14px;text-align:left}
+.nmstart{position:sticky;bottom:calc(var(--bar) + 6px);padding:12px 0 6px;background:linear-gradient(to top,var(--bg) 72%,transparent)}.nmstart .err{margin:0 0 8px}
 .steph{font-weight:700;font-size:18px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:4}
 .bar .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -349,6 +355,16 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
 /* Plan switch for a future Free/Pro version. Everything is unlocked for now. */
 const PLAN='pro';
+const SHARE_FREE_MATCHES=5; /* free plan: live score can be used for this many different matches; Pro (PLAN='pro') is unlimited */
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const dirArt=(k)=>{const IN='#2563b8',OUT='#2e8b57',L='#fff',ball=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="8.5" fill="#d7f03c" stroke="#0f2a4a" stroke-width="1.7"/><path d="M-5.9-5.2C-1.4-2.2 -1.4 2.2 -5.9 5.2M5.9-5.2C1.4-2.2 1.4 2.2 5.9 5.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g>`;
+  let g='';
+  if(k==='L')g=`<rect width="120" height="160" fill="${OUT}"/><rect x="14" y="66" width="92" height="94" fill="${IN}"/><path d="M14 66H106M14 66V160M106 66V160M14 130H106M60 130V160" stroke="${L}" stroke-width="2.4" fill="none"/>${ball(60,34)}`;
+  else if(k==='W')g=`<rect width="120" height="160" fill="${OUT}"/><rect x="0" y="0" width="62" height="124" fill="${IN}"/><path d="M0 124H62M62 0V124M0 56H62" stroke="${L}" stroke-width="2.4" fill="none"/>${ball(92,78)}`;
+  else{let mesh='';for(let x=16;x<=106;x+=6)mesh+=`M${x} 48V116`;for(let y=54;y<=116;y+=6)mesh+=`M10 ${y}H110`;
+    g=`<rect width="120" height="160" fill="#dfe8f3"/><rect y="116" width="120" height="44" fill="${IN}"/><path d="M0 116H120" stroke="${L}" stroke-width="2.4"/><path d="${mesh}" stroke="#55657d" stroke-width="1" opacity=".7"/><rect x="9" y="40" width="102" height="8" rx="1.5" fill="${L}" stroke="#55657d" stroke-width="1"/><path d="M9 34V118M111 34V118" stroke="#55657d" stroke-width="3.5" stroke-linecap="round"/>${ball(60,88)}`}
+  return`<svg viewBox="0 0 120 160" width="100%" aria-hidden="true" focusable="false">${g}</svg>`};
+const shareIcon=(n=16)=>IOS?`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`:`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 11l8-5M8 13l8 5"/><circle cx="18" cy="5" r="2.6" fill="currentColor"/><circle cx="6" cy="12" r="2.6" fill="currentColor"/><circle cx="18" cy="19" r="2.6" fill="currentColor"/></svg>`;
 const can=feat=>PLAN==='pro'||!['detailed','players>2','history>3','courtview','h2h','themes'].includes(feat);
 
 const BUILTIN=[
@@ -462,15 +478,16 @@ const Sync={state:'idle',running:null,again:false,
 
 /* ---------- live score sharing: scorer pushes a small snapshot, viewers poll a token-gated function ---------- */
 S.sfirst=true;try{S.sfirst=localStorage.getItem('cs:sfirst')!=='0'}catch(e){}
-const Share={map:{},loaded:false,flight:null,t:null,
+const Share={map:{},used:[],loaded:false,flight:null,t:null,
   on(id){const x=this.map[id];return !!(x&&x.active)},
   url(tok){return location.origin+location.pathname+'?w='+tok},
   snap(m){const nm=n=>S.sfirst?String(n||'').trim().split(/\s+/)[0]:String(n||'');
     return{v:1,p:m.p.map(x=>({name:nm(x.name),hand:x.hand})),f:m.f,toss:m.toss,pts:m.pts.map(p=>{const o={w:p.w};if(p.e)o.e=p.e;return o}),end:m.end||null,tour:m.tour||'',round:m.round||'',date:m.date||'',status:m.status||'live'}},
   row(m){const done=m.status==='done';return{user_id:Back.uid,match_id:m.id,snapshot:this.snap(m),active:true,ended:done,expires_at:new Date(Date.now()+2*864e5).toISOString()}},
-  async load(){if(!(Back&&Back.uid))return;try{const rows=await sbApi('/rest/v1/live_shares?select=match_id,token,active');const mp={};for(const r of rows||[])mp[r.match_id]={token:r.token,active:r.active};this.map=mp;this.loaded=true}catch(e){}},
-  async start(m){const r=await sbApi('/rest/v1/live_shares?on_conflict=user_id,match_id',{method:'POST',body:[this.row(m)],headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
-    const x=Array.isArray(r)?r[0]:r;this.map[m.id]={token:x.token,active:true}},
+  async load(){if(!(Back&&Back.uid))return;try{const rows=await sbApi('/rest/v1/live_shares?select=match_id,token,active');const mp={};for(const r of rows||[])mp[r.match_id]={token:r.token,active:r.active};this.map=mp;this.loaded=true;try{const u=await sbApi('/rest/v1/share_log?select=match_id');this.used=(u||[]).map(r=>r.match_id)}catch(e){}}catch(e){}},
+  allowed(id){return PLAN==='pro'||this.used.includes(id)||this.used.length<SHARE_FREE_MATCHES},
+  async start(m){if(!this.allowed(m.id)){const e=new Error('limit');e.limit=true;throw e}const r=await sbApi('/rest/v1/live_shares?on_conflict=user_id,match_id',{method:'POST',body:[this.row(m)],headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
+    const x=Array.isArray(r)?r[0]:r;this.map[m.id]={token:x.token,active:true};if(!this.used.includes(m.id))this.used.push(m.id)},
   push(id){if(!this.on(id))return;clearTimeout(this.t);this.t=setTimeout(()=>this.send(id),700)},
   async send(id){if(!this.on(id)||!(Back&&Back.uid))return;if(this.flight){this.again=id;return}
     const m=byId('matches',id);if(!m)return;
@@ -498,7 +515,7 @@ async function afterAuth(isNew){const B=acct(Auth.s.user.id);
     for(const k of KINDS)for(const o of Object.values(g[k]))await B.put(k,o);
     for(const k of KINDS)try{localStorage.removeItem('cs:'+k)}catch(e){}}
   Back=B;S.mode='account';await loadFrom(B);Share.load();S.stack=[];S.ui=null;S.draft=null;go('home',null,false);Sync.run();toast(isNew?'Account ready':'Signed in')}
-async function leaveAccount(){const B=Back;Share.map={};Share.loaded=false;B.clear();Auth.set(null);Back=Local;S.mode='local';await loadFrom(Local);S.stack=[];S.ui=null;S.draft=null;go('home',null,false)}
+async function leaveAccount(){const B=Back;Share.map={};Share.used=[];Share.loaded=false;B.clear();Auth.set(null);Back=Local;S.mode='local';await loadFrom(Local);S.stack=[];S.ui=null;S.draft=null;go('home',null,false)}
 async function doSignOut(){const B=Back;if(!B.uid)return;
   await Promise.race([Sync.run(),new Promise(r=>setTimeout(r,4000))]);
   const n=Sync.pendingN();if(n&&!await ask(n+' change'+(n>1?'s have':' has')+' not synced yet and will be lost. Sign out anyway?','Sign out'))return;
@@ -557,7 +574,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.3';
+const VERSION='2.6';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -810,23 +827,28 @@ V.format=()=>{const f=S.arg?byId('formats',S.arg):{sets:3,games:6,tbAt:6,tbPts:7
   <button class="btn pri" type="submit">Save format</button>
   ${S.arg?`<button class="btn danger" type="button" data-act="delFormat" data-id="${esc(f.id)}">Delete format</button>`:''}</form>`};
 
+const NMKEY='cs:nmlast';
+const nmLast=()=>{try{return JSON.parse(localStorage.getItem(NMKEY)||'null')}catch(e){return null}};
+const nmSum=d=>[d.date===today()?'Today':fmtDate(d.date),d.tour||'no tournament',(ROUNDS.find(r=>r[0]===d.round)||[])[1]&&d.round?ROUNDS.find(r=>r[0]===d.round)[1]:'',d.surf,d.loc].filter(Boolean).join(' · ');
 V.newMatch=()=>{const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name));
-  const d=S.draft||(S.draft={p0:ps[0]?.id||'',p1:ps[1]?.id||'',fmt:'b3mtb',date:today(),tour:'',round:'',surf:'',loc:'',tw:'0',tc:'serve',mode:'detailed'});
+  if(!S.draft){const L=nmLast()||{},has=id=>ps.some(p=>p.id===id),pair=has(L.p0)&&has(L.p1)&&L.p0!==L.p1;
+    S.draft={p0:pair?L.p0:(ps[0]?.id||''),p1:pair?L.p1:(ps[1]?.id||''),fmt:allFormats().some(f=>f.id===L.fmt)?L.fmt:'b3mtb',date:today(),tour:'',round:'',surf:'',loc:'',tw:'0',tc:'serve',mode:L.mode==='simple'?'simple':'detailed',more:false}}
+  const d=S.draft,L=nmLast(),canSame=L&&(L.tour||L.surf||L.loc)&&!(d.tour===(L.tour||'')&&d.surf===(L.surf||'')&&d.loc===(L.loc||''));
   const po=[['','Select player…'],...ps.map(p=>[p.id,p.name]),['__new__','+ New player']];
-  return`<h2>New match</h2><form id="matchForm">
-  <label class="f">Player 1${sel('p0',po,d.p0)}</label>
-  <label class="f">Player 2${sel('p1',po,d.p1)}</label>
-  <label class="f">Format${sel('fmt',allFormats().map(f=>[f.id,f.name]),d.fmt)}</label>
-  <label class="f">Date<input type="date" name="date" required value="${esc(d.date)}"></label>
-  <label class="f">Tournament<input type="text" name="tour" placeholder="e.g. L5 Winter Open" value="${esc(d.tour)}"></label>
-  <label class="f">Round${sel('round',ROUNDS,d.round)}</label>
-  <label class="f">Surface${sel('surf',SURFS,d.surf)}</label>
-  <label class="f">Location<input type="text" name="loc" placeholder="Club, city" value="${esc(d.loc)}"></label>
+  return`<h2>New match</h2><form id="matchForm" class="nmf">
+  <div class="two"><label class="f">Player 1${sel('p0',po,d.p0)}</label><label class="f">Player 2${sel('p1',po,d.p1)}</label></div>
   <div class="f"><b style="font-size:15px">Who serves first?</b>${seg('tw',[['0',byId('players',d.p0)?.name||'Player 1'],['1',byId('players',d.p1)?.name||'Player 2']],d.tw)}</div>
-  <div class="f"><b style="font-size:15px">Tracking</b>${seg('mode',[['simple','Simple (score only)'],['detailed','Detailed stats']],d.mode)}</div>
-  <p class="err" id="mErr" hidden></p>
-  <button class="btn pri" type="submit" style="min-height:56px">Start match</button></form>`};
-
+  <label class="f">Format${sel('fmt',allFormats().map(f=>[f.id,f.name]),d.fmt)}</label>
+  <div class="f"><b style="font-size:15px">Tracking</b>${seg('mode',[['simple','Simple'],['detailed','Detailed']],d.mode)}</div>
+  <button type="button" class="morebtn" id="moreBtn" data-act="moreToggle" aria-expanded="${d.more?'true':'false'}" aria-controls="nmMore"><span><b>Match details</b> <i>(optional)</i><small class="s">${esc(nmSum(d))}</small></span><span class="car" aria-hidden="true">${d.more?'▴':'▾'}</span></button>
+  <div id="nmMore" class="more"${d.more?'':' hidden'}>
+    ${canSame?'<button type="button" class="chip same" data-act="sameLast">Same tournament and place as last match</button>':''}
+    <label class="f">Date<input type="date" name="date" required value="${esc(d.date)}"></label>
+    <label class="f">Tournament<input type="text" name="tour" placeholder="e.g. L5 Winter Open" value="${esc(d.tour)}"></label>
+    <div class="two"><label class="f">Round${sel('round',ROUNDS,d.round)}</label><label class="f">Surface${sel('surf',SURFS,d.surf)}</label></div>
+    <label class="f">Location<input type="text" name="loc" placeholder="Club, city" value="${esc(d.loc)}"></label>
+  </div>
+  <div class="nmstart"><p class="err" id="mErr" hidden></p><button class="btn pri" type="submit" style="min-height:56px;width:100%">Start match</button></div></form>`};
 
 function endSheet(m){const D=S.endD||{w:null,why:'ret'};
   return`<div class="ov" data-act="endcancel"><div class="dsheet" data-act="noop" role="dialog" aria-label="End match early"><b style="font-size:18px">End match early</b>
@@ -836,9 +858,11 @@ function endSheet(m){const D=S.endD||{w:null,why:'ret'};
   <div class="grid2"><button class="btn" data-act="endcancel">Cancel</button><button class="btn pri" data-act="endsave">Save result</button></div></div></div>`}
 const swRow=(act,on,label,sub)=>`<div class="drow"><span>${label}${sub?`<small>${sub}</small>`:''}</span><button class="sw${on?' on':''}" role="switch" aria-checked="${on}" aria-label="${label}" data-act="${act}"><i></i></button></div>`;
 function shareSheet(m){const sh=Share.map[m.id],on=Share.on(m.id);let body;
-  if(S.mode!=='account')body=`<p class="note">Live score links need a free account. Family and friends then follow the match in their phone's browser, with no app and no sign-up.</p><button class="btn pri" data-act="authgo" data-m="up">Create account</button>`;
-  else if(!on)body=`<p class="note">Friends and family get a link that shows this match's score live in their phone's browser. They need no app and no account.</p>${swRow('sfirst',S.sfirst,'First names only','Hides last names on the shared page')}<button class="btn pri" data-act="shareStart">Start sharing</button>`;
-  else body=`<p class="note">Anyone with this link can watch this match live. Share it only with people you trust.</p><input type="text" readonly id="shareLink" aria-label="Live score link" value="${esc(Share.url(sh.token))}"><div class="grid2"><button class="btn pri" data-act="shareCopy">Copy link</button><button class="btn" data-act="shareSend">Share…</button></div>${swRow('sfirst',S.sfirst,'First names only','Hides last names on the shared page')}<button class="btn danger" data-act="shareStop">Stop sharing</button>`;
+  const used=Share.used.length,left=Math.max(0,SHARE_FREE_MATCHES-used),freeNote=PLAN==='pro'?'':`<p class="note">Free plan: ${Math.min(used,SHARE_FREE_MATCHES)} of ${SHARE_FREE_MATCHES} live-score matches used.</p>`;
+  if(S.mode!=='account')body=`<p class="note"><b>Create a free account to share live scores.</b> Friends and family do not need the app: they just open your link in their phone's browser and watch the score update live.</p><button class="btn pri" data-act="authgo" data-m="up">Create free account</button>`;
+  else if(!on&&!Share.allowed(m.id))body=`<p class="note"><b>You have used your ${SHARE_FREE_MATCHES} free live-score matches.</b> Upgrade to Pro to share live scores for more matches. Matches you already shared keep working.</p><button class="btn pri" data-act="upgrade">Upgrade to Pro</button>`;
+  else if(!on)body=freeNote+`<p class="note">Friends and family get a link that shows this match's score live in their phone's browser. They need no app and no account.</p>${swRow('sfirst',S.sfirst,'First names only','Hides last names on the shared page')}<button class="btn pri" data-act="shareStart">Start sharing</button>`;
+  else body=freeNote+`<p class="note">Anyone with this link can watch this match live. Share it only with people you trust.</p><input type="text" readonly id="shareLink" aria-label="Live score link" value="${esc(Share.url(sh.token))}"><div class="grid2"><button class="btn pri" data-act="shareCopy">Copy link</button><button class="btn" data-act="shareSend">Share…</button></div>${swRow('sfirst',S.sfirst,'First names only','Hides last names on the shared page')}<button class="btn danger" data-act="shareStop">Stop sharing</button>`;
   return`<div class="ov" data-act="shareClose"><div class="dsheet" data-act="noop" role="dialog" aria-label="Share live score"><b style="font-size:18px">Share live score</b>${body}<button class="btn" data-act="shareClose">Done</button></div></div>`}
 const lastPoint=m=>{const p=m.pts[m.pts.length-1];if(!p)return'';const E={A:'ace',DF:'double fault',W:'winner',FE:'forced error',UE:'unforced error'};
   return`${m.p[p.w].name} won the point${p.e?' ('+E[p.e]+')':''}`};
@@ -867,7 +891,7 @@ function displaySheet(m){
   <div><small class="dl">Tracking</small><div class="chips" style="margin-top:6px"><button class="chip ${m.mode==='simple'?'on':''}" data-act="mode" data-m="simple">Simple</button><button class="chip ${m.mode==='detailed'?'on':''}" data-act="mode" data-m="detailed">Detailed</button></div></div>
   ${sw('mom',S.mom,'Momentum strip','Last points, as dots')}${sw('vis',S.vis&&!cdis,'Court view',csub,cdis)}${sw('netset',S.net&&m.mode==='detailed','At-net buttons','Detailed mode only',m.mode!=='detailed')}
   <p class="note" style="margin:0">Saved as your defaults. Change them any time in Settings.</p>
-  ${IN_CLAUDE?'':`<button class="btn" data-act="shareOpen">Share live score${Share.on(m.id)?' · On':''}</button>`}
+  ${IN_CLAUDE?'':`<button class="btn" data-act="shareOpen" style="display:flex;align-items:center;justify-content:center;gap:8px">${shareIcon(18)}Share live score${Share.on(m.id)?' · On':''}</button>`}
   <button class="btn pri" data-act="vclose">Done</button>${m.pts.length?'<button class="btn danger" data-act="endEarly">End match early…</button>':''}</div></div>`}
 V.live=()=>{const m=byId('matches',S.arg);if(!m)return V.home();
   const{st,info}=replay(m),f=m.f,pt=ptText(st,f),sv=curSrv(st),ui=S.ui||(S.ui=freshUI());
@@ -880,7 +904,7 @@ V.live=()=>{const m=byId('matches',S.arg);if(!m)return V.home();
   if(st.done)ctrl=`<div class="done">Match over: ${esc(matchLine(m))}</div><button class="btn pri" data-act="go" data-v="summary" data-id="${esc(m.id)}">View match stats</button>`;
   else if(m.mode==='simple')ctrl=`<div class="srv"><span class="lbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${esc(m.p[sv].name.split(" ")[0])}</b> serving</span><button class="chip" data-act="sdf">Double fault</button><button class="chip" data-act="sace">Ace</button></div><div class="bigs">${[0,1].map(i=>bigBtn(m,i)).join('')}</div>`;
   else ctrl=detailCtrl(m,sv);
-  return`<div class="board">${rows}<div class="bmeta"><span class="mt">${esc(m.tour||'Match')} · Set ${Math.min(st.set+1,m.f.sets)}</span><span class="flag">${esc(flag)}</span>${st.done?'':`<button class="vbtn" data-act="view" aria-label="Display options"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>View${Share.on(m.id)?'<span class="shd" aria-label="Sharing live"></span>':''}</button>`}</div></div>
+  return`<div class="board">${rows}<div class="bmeta"><span class="mt">${esc(m.tour||'Match')} · Set ${Math.min(st.set+1,m.f.sets)}</span><span class="flag">${esc(flag)}</span>${st.done||IN_CLAUDE?'':`<button class="vbtn ibtn" data-act="shareOpen" aria-label="Share live score">${shareIcon(16)}${Share.on(m.id)?'<span class="shd" aria-label="Sharing live"></span>':''}</button>`}${st.done?'':`<button class="vbtn" data-act="view" aria-label="Display options"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>View</button>`}</div></div>
   ${inStep?`<div class="sheet">${ctrl}</div>`:`${showCard(m)&&!st.done?courtCard(m,st,info,ui):''}
   <div class="ctrl${!st.done&&!showCourt(m)?' fill':''}">${ctrl}</div>`}
   <div class="bar"><div class="in"><button class="btn" data-act="undo" ${m.pts.length||ui.step!=='serve'||ui.sv===2?'':'disabled'}>Undo</button><button class="btn" data-act="go" data-v="summary" data-id="${esc(m.id)}">Stats</button><button class="btn" data-act="home">Leave</button></div></div>${S.viewOpen&&!st.done?displaySheet(m):''}${S.endOpen&&!st.done?endSheet(m):''}${S.shareOpen?shareSheet(m):''}`};
@@ -897,7 +921,7 @@ function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
     <button class="chip" data-act="pick" data-k="e" data-val="UE">Unforced error by ${N(l)}</button></div>${foot}`;
   if(ui.step==='stroke')return`<div class="steph">${ui.e==='W'?'Winner':'Error'} by ${N(h)}: which side?</div><div class="opts c2"><button class="chip" data-act="pick" data-k="st" data-val="FH">Forehand</button><button class="chip" data-act="pick" data-k="st" data-val="BH">Backhand</button></div>${foot}`;
   if(ui.step==='shot')return`<div class="steph">What shot?</div><div class="opts c2">${[['GS','Groundstroke'],['V','Volley'],['OH','Overhead'],['DS','Drop shot'],['LB','Lob'],['RT','Return']].map(([k,t])=>`<button class="chip" data-act="pick" data-k="sh" data-val="${k}"${k==='RT'&&h===sv?' disabled title="Only the receiver can hit a return"':''}>${t}</button>`).join('')}</div>${h===sv?'<p class="note" style="margin:8px 0 0">Return is only for the player receiving serve.</p>':''}${foot}`;
-  if(ui.step==='dir')return`<div class="steph">Where did the error go?</div><div class="opts c3"><button class="chip" data-act="pick" data-k="d" data-val="N">Net</button><button class="chip" data-act="pick" data-k="d" data-val="L">Long</button><button class="chip" data-act="pick" data-k="d" data-val="W">Wide</button></div>${foot}`;
+  if(ui.step==='dir')return`<div class="steph">Where did the error go?</div><div class="opts c3">${[['N','Net','Hit the net'],['L','Long','Past the baseline'],['W','Wide','Past the sideline']].map(([v,l,sub])=>`<button class="chip dirb" data-act="pick" data-k="d" data-val="${v}" aria-label="${l}: ${sub}">${dirArt(v)}<b>${l}</b><small>${sub}</small></button>`).join('')}</div>${foot}`;
   return'';}
 
 
@@ -959,7 +983,7 @@ V.summary=()=>{const m=byId('matches',S.arg);if(!m)return V.history();
 V.history=()=>{const q=S.q.toLowerCase();
   const ms=sortMatches(S.matches).filter(m=>!q||[m.p[0].name,m.p[1].name,m.tour,m.loc].join(' ').toLowerCase().includes(q));
   return`<h2>Match history</h2>${S.matches.length?'<button class="btn" data-act="csvAll" style="margin-bottom:10px">Download all matches (CSV)</button>':''}<input type="text" id="q" placeholder="Filter by player or tournament" value="${esc(S.q)}" aria-label="Filter matches">
-  <div class="list" style="margin-top:12px">${ms.length?ms.map(m=>{const done=matchState(m).done;return`<div class="item">${avs(m)}<button class="g" style="text-align:left;padding:0" data-act="go" data-v="summary" data-id="${esc(m.id)}"><div class="t">${esc(matchLine(m))}</div><div class="s">${esc([m.tour,fmtDate(m.date)].filter(Boolean).join(' · '))}</div></button>${done?'':'<span class="tag live">Live</span>'}<button class="btn sm danger" data-act="delMatch" data-id="${esc(m.id)}" aria-label="Delete match">Delete</button></div>`}).join(''):'<div class="empty">No matches yet.</div>'}</div>`};
+  <div class="list" style="margin-top:12px">${ms.length?ms.map(m=>{const done=matchState(m).done;return`<div class="item">${avs(m)}<button class="g" style="text-align:left;padding:0" data-act="go" data-v="summary" data-id="${esc(m.id)}"><div class="t">${esc(matchLine(m))}</div><div class="s">${esc([m.tour,fmtDate(m.date)].filter(Boolean).join(' · '))}</div>${done?'':'<div style="margin-top:4px"><span class="tag live" style="white-space:nowrap">In progress</span></div>'}</button><button class="btn sm danger" data-act="delMatch" data-id="${esc(m.id)}" aria-label="Delete match">Delete</button></div>`}).join(''):'<div class="empty">No matches yet.</div>'}</div>`};
 
 const accountCard=()=>{if(IN_CLAUDE&&S.mode==='cloud')return'';
   if(S.mode==='account'&&Auth.s)return`<div class="acct"><b>Account</b><p class="note">Signed in as ${esc(Auth.s.user.email)}</p><p class="note syncst">${esc(Sync.label())}</p><div class="grid2"><button class="btn" data-act="signout">Sign out</button><button class="btn danger" data-act="delacct">Delete account</button></div></div>`;
@@ -1056,9 +1080,10 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   if(a==='nudgex'){try{localStorage.setItem('cs:nudge','1')}catch(err){}return render()}
   if(a==='doImport')return doImport();
   if(a==='shareOpen'){S.viewOpen=false;S.shareOpen=true;render();if(S.mode==='account'&&!Share.loaded){await Share.load();render()}return}
+  if(a==='upgrade'){toast('Pro upgrades are coming soon');return}
   if(a==='shareClose'){S.shareOpen=false;return render()}
   if(a==='sfirst'){S.sfirst=!S.sfirst;try{localStorage.setItem('cs:sfirst',S.sfirst?'1':'0')}catch(err){}Share.push(S.arg);return render()}
-  if(a==='shareStart'){const m=byId('matches',S.arg);if(!m)return;try{await Share.start(m);render();toast('Sharing is on')}catch(err){toast(err.status?authMsg(err):'No connection. Try again when you are online.')}return}
+  if(a==='shareStart'){const m=byId('matches',S.arg);if(!m)return;try{await Share.start(m);render();toast('Sharing is on')}catch(err){if(err.limit){render();return}toast(err.status?authMsg(err):'No connection. Try again when you are online.')}return}
   if(a==='shareStop'){try{await Share.stop(S.arg);render();toast('Sharing stopped')}catch(err){toast('Could not stop sharing. Try again.');Share.map[S.arg]&&(Share.map[S.arg].active=true)}return}
   if(a==='shareCopy'){const x=Share.map[S.arg];if(x)copy(Share.url(x.token),'Link copied');return}
   if(a==='shareSend'){const x=Share.map[S.arg],m=byId('matches',S.arg);if(!x||!m)return;const u=Share.url(x.token);
@@ -1074,6 +1099,8 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   if(a==='endwhy'){S.endD.why=el.dataset.why;return render()}
   if(a==='endcancel'){S.endOpen=false;return render()}
   if(a==='endsave'){const m=byId('matches',S.arg);if(!m)return;if(S.endD.w===null)return toast('Pick who won');m.end={w:S.endD.w,why:S.endD.why};const{st:es}=replay(m);m.status='done';m.winner=es.winner;m.score=scoreStr(es,es.winner===1);m.updated=Date.now();save('matches',m);S.endOpen=false;render();return toast('Match saved to History')}
+  if(a==='moreToggle'){const d=S.draft;if(!d)return;d.more=!d.more;const b=$('#nmMore'),bt=$('#moreBtn');if(b)b.hidden=!d.more;if(bt){bt.setAttribute('aria-expanded',d.more?'true':'false');bt.querySelector('.car').textContent=d.more?'▴':'▾'}return}
+  if(a==='sameLast'){const L=nmLast();if(!L||!S.draft)return;Object.assign(S.draft,{tour:L.tour||'',surf:L.surf||'',loc:L.loc||'',more:true});return render()}
   if(a==='view'){S.viewOpen=true;return render()}
   if(a==='vclose'){S.viewOpen=false;return render()}
   if(a==='noop')return;
@@ -1098,10 +1125,12 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-act
   if(a==='copyMatch')return copy(statsText(byId('matches',el.dataset.id)),'Stats copied');
   if(S.view==='live')liveAct(a,el);
 });
+document.addEventListener('input',e=>{const mf=e.target.closest&&e.target.closest('#matchForm');if(mf&&S.draft){const fd=Object.fromEntries(new FormData(mf));S.draft={...S.draft,...fd};const sm=$('#moreBtn .s');if(sm)sm.textContent=nmSum(S.draft)}});
 document.addEventListener('change',e=>{
   const mf=e.target.closest&&e.target.closest('#matchForm');
   if(mf){const t=e.target,keep={...(S.draft||{})};S.draft={...keep,...Object.fromEntries(new FormData(mf))};
     if(t.tagName==='SELECT'&&t.value==='__new__'){S.draft[t.name]=keep[t.name]||'';S.draft.pendingSlot=t.name;return go('player')}
+    const sm=$('#moreBtn .s');if(sm)sm.textContent=nmSum(S.draft);
     if(t.name==='p0'||t.name==='p1')render()}
   const hf=e.target.closest&&e.target.closest('#h2hForm');if(hf){S.h2h[e.target.name]=e.target.value;return render()}
   if(e.target.name==='theme')setTheme(e.target.value);
@@ -1131,6 +1160,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const fd=Object.fromEn
     const pl=[byId('players',fd.p0),byId('players',fd.p1)],f=allFormats().find(x=>x.id===fd.fmt);
     const m={id:newId(),created:Date.now(),updated:Date.now(),date:fd.date,tour:fd.tour.trim(),round:fd.round||'',surf:fd.surf||'',loc:fd.loc.trim(),
       p:pl.map(p=>({id:p.id,name:p.name,hand:p.hand})),f:{...f},toss:{w:+fd.tw===1?1:0,choice:'serve'},mode:fd.mode==='simple'?'simple':'detailed',pts:[],status:'live'};
+    try{localStorage.setItem(NMKEY,JSON.stringify({p0:fd.p0,p1:fd.p1,fmt:fd.fmt,mode:m.mode,tour:m.tour,surf:m.surf,loc:m.loc}))}catch(err){}
     S.matches.push(m);save('matches',m);S.draft=null;S.ui=freshUI();S.stack=[['home',null]];S.view='live';S.arg=m.id;window.scrollTo(0,0);render()}
 });
 
