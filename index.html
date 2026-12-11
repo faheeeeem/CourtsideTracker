@@ -152,6 +152,11 @@ main.live>.cm.hc{flex:1 1 auto}
 .more{display:grid;gap:12px;padding:2px 0 4px}.more[hidden]{display:none}.chip.same{font-size:14px;text-align:left}
 .nmstart{position:sticky;bottom:calc(var(--bar) + 6px);padding:12px 0 6px;background:linear-gradient(to top,var(--bg) 72%,transparent)}.nmstart .err{margin:0 0 8px}
 .steph{font-weight:700;font-size:18px}
+.pc0{--c:var(--p1)}.pc1{--c:var(--p2)}
+.chip.pcc{border:2.5px solid var(--c);background:color-mix(in srgb,var(--c) 8%,var(--card))}.chip.pcc:active{background:color-mix(in srgb,var(--c) 24%,var(--card))}
+.pd{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:8px;vertical-align:baseline;flex:none}
+.steph.pcs{border-left:5px solid var(--c);padding-left:10px}
+.opts.sg{align-items:start}.strk{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:8px 8px 10px;text-align:center}.strk svg{display:block;border-radius:8px;background:#dfe8f3;pointer-events:none;width:100%;height:auto}.strk.lefty svg{transform:scaleX(-1)}.strk b{font-size:19px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:4}
 .bar .in{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .done{background:var(--card);border:2px solid var(--p2);border-radius:14px;padding:14px;text-align:center;font-weight:600}
@@ -359,11 +364,14 @@ const SHARE_FREE_MATCHES=5; /* free plan: live score can be used for this many d
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const dirArt=(k)=>{const IN='#2563b8',OUT='#2e8b57',L='#fff',ball=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="8.5" fill="#d7f03c" stroke="#0f2a4a" stroke-width="1.7"/><path d="M-5.9-5.2C-1.4-2.2 -1.4 2.2 -5.9 5.2M5.9-5.2C1.4-2.2 1.4 2.2 5.9 5.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></g>`;
   let g='';
-  if(k==='L')g=`<rect width="120" height="160" fill="${OUT}"/><rect x="14" y="66" width="92" height="94" fill="${IN}"/><path d="M14 66H106M14 66V160M106 66V160M14 130H106M60 130V160" stroke="${L}" stroke-width="2.4" fill="none"/>${ball(60,34)}`;
-  else if(k==='W')g=`<rect width="120" height="160" fill="${OUT}"/><rect x="0" y="0" width="62" height="124" fill="${IN}"/><path d="M0 124H62M62 0V124M0 56H62" stroke="${L}" stroke-width="2.4" fill="none"/>${ball(92,78)}`;
+  if(k==='L'||k==='W')g=`<rect width="120" height="160" fill="${OUT}"/><rect x="24" y="66" width="72" height="94" fill="${IN}"/><path d="M24 66H96M24 66V160M96 66V160M24 130H96M60 130V160" stroke="${L}" stroke-width="2.4" fill="none"/>${k==='L'?ball(60,34):ball(108,104)}`;
   else{let mesh='';for(let x=16;x<=106;x+=6)mesh+=`M${x} 48V116`;for(let y=54;y<=116;y+=6)mesh+=`M10 ${y}H110`;
     g=`<rect width="120" height="160" fill="#dfe8f3"/><rect y="116" width="120" height="44" fill="${IN}"/><path d="M0 116H120" stroke="${L}" stroke-width="2.4"/><path d="${mesh}" stroke="#55657d" stroke-width="1" opacity=".7"/><rect x="9" y="40" width="102" height="8" rx="1.5" fill="${L}" stroke="#55657d" stroke-width="1"/><path d="M9 34V118M111 34V118" stroke="#55657d" stroke-width="3.5" stroke-linecap="round"/>${ball(60,88)}`}
   return`<svg viewBox="0 0 120 160" width="100%" aria-hidden="true" focusable="false">${g}</svg>`};
+const strokeArt=(back)=>{const ink='#0f2a4a',acc='#2563b8',S=`stroke="${ink}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"`;
+  let g=`<circle cx="62" cy="24" r="12" fill="${ink}"/><path d="M62 40L58 86M58 86L82 112L84 146M58 86L38 114L26 144M62 48L84 64L104 76" ${S}/><path d="${back?'M62 48L74 78L101 87':'M62 48L44 68'}" ${S}/><path d="M104 78L118 67" stroke="${acc}" stroke-width="4" stroke-linecap="round"/><ellipse cx="131" cy="57" rx="11" ry="16" transform="rotate(55 131 57)" fill="#fff" stroke="${acc}" stroke-width="4"/><circle cx="157" cy="50" r="8.5" fill="#d7f03c" stroke="${ink}" stroke-width="1.7"/><path d="M154 45.5C157 48 157 52 154 54.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
+  if(back)g=`<g transform="translate(170 0) scale(-1 1)">${g}</g>`;
+  return`<svg viewBox="0 0 170 160" aria-hidden="true" focusable="false">${g}</svg>`};
 const shareIcon=(n=16)=>IOS?`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M7 10H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`:`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 11l8-5M8 13l8 5"/><circle cx="18" cy="5" r="2.6" fill="currentColor"/><circle cx="6" cy="12" r="2.6" fill="currentColor"/><circle cx="18" cy="19" r="2.6" fill="currentColor"/></svg>`;
 const can=feat=>PLAN==='pro'||!['detailed','players>2','history>3','courtview','h2h','themes'].includes(feat);
 
@@ -574,7 +582,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.6';
+const VERSION='2.7';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -916,12 +924,12 @@ function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
   const w=ui.w,l=1-w,h=ui.e==='W'?w:l;
   const foot=`<div class="grid2"><button class="btn" data-act="cancel">Back</button><button class="btn" data-act="commit">Save point now</button></div>`;
   if(ui.step==='end')return`<div class="steph">Point to ${N(w)}. How did it end?</div><div class="opts c1">
-    <button class="chip" data-act="pick" data-k="e" data-val="W">Winner by ${N(w)}</button>
-    <button class="chip" data-act="pick" data-k="e" data-val="FE">Forced error by ${N(l)}</button>
-    <button class="chip" data-act="pick" data-k="e" data-val="UE">Unforced error by ${N(l)}</button></div>${foot}`;
-  if(ui.step==='stroke')return`<div class="steph">${ui.e==='W'?'Winner':'Error'} by ${N(h)}: which side?</div><div class="opts c2"><button class="chip" data-act="pick" data-k="st" data-val="FH">Forehand</button><button class="chip" data-act="pick" data-k="st" data-val="BH">Backhand</button></div>${foot}`;
-  if(ui.step==='shot')return`<div class="steph">What shot?</div><div class="opts c2">${[['GS','Groundstroke'],['V','Volley'],['OH','Overhead'],['DS','Drop shot'],['LB','Lob'],['RT','Return']].map(([k,t])=>`<button class="chip" data-act="pick" data-k="sh" data-val="${k}"${k==='RT'&&h===sv?' disabled title="Only the receiver can hit a return"':''}>${t}</button>`).join('')}</div>${h===sv?'<p class="note" style="margin:8px 0 0">Return is only for the player receiving serve.</p>':''}${foot}`;
-  if(ui.step==='dir')return`<div class="steph">Where did the error go?</div><div class="opts c3">${[['N','Net','Hit the net'],['L','Long','Past the baseline'],['W','Wide','Past the sideline']].map(([v,l,sub])=>`<button class="chip dirb" data-act="pick" data-k="d" data-val="${v}" aria-label="${l}: ${sub}">${dirArt(v)}<b>${l}</b><small>${sub}</small></button>`).join('')}</div>${foot}`;
+    <button class="chip pcc pc${w}" data-act="pick" data-k="e" data-val="W"><i class="pd"></i>Winner by ${N(w)}</button>
+    <button class="chip pcc pc${l}" data-act="pick" data-k="e" data-val="FE"><i class="pd"></i>Forced error by ${N(l)}</button>
+    <button class="chip pcc pc${l}" data-act="pick" data-k="e" data-val="UE"><i class="pd"></i>Unforced error by ${N(l)}</button></div>${foot}`;
+  if(ui.step==='stroke'){const lf=m.p[h].hand==='L'?' lefty':'';return`<div class="steph pcs pc${h}">${ui.e==='W'?'Winner':'Error'} by ${N(h)}: which side?</div><div class="opts c2 sg"><button class="chip strk${lf}" data-act="pick" data-k="st" data-val="FH" aria-label="Forehand">${strokeArt(false)}<b>Forehand</b></button><button class="chip strk${lf}" data-act="pick" data-k="st" data-val="BH" aria-label="Backhand">${strokeArt(true)}<b>Backhand</b></button></div>${foot}`}
+  if(ui.step==='shot')return`<div class="steph pcs pc${h}">What shot?</div><div class="opts c2">${[['GS','Groundstroke'],['V','Volley'],['OH','Overhead'],['DS','Drop shot'],['LB','Lob'],['RT','Return']].map(([k,t])=>`<button class="chip" data-act="pick" data-k="sh" data-val="${k}"${k==='RT'&&h===sv?' disabled title="Only the receiver can hit a return"':''}>${t}</button>`).join('')}</div>${h===sv?'<p class="note" style="margin:8px 0 0">Return is only for the player receiving serve.</p>':''}${foot}`;
+  if(ui.step==='dir')return`<div class="steph pcs pc${h}">Where did the error go?</div><div class="opts c3">${[['N','Net','Hit the net'],['L','Long','Past the baseline'],['W','Wide','Past the sideline']].map(([v,l,sub])=>`<button class="chip dirb" data-act="pick" data-k="d" data-val="${v}" aria-label="${l}: ${sub}">${dirArt(v)}<b>${l}</b><small>${sub}</small></button>`).join('')}</div>${foot}`;
   return'';}
 
 
