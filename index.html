@@ -154,6 +154,7 @@ main.live>.cm.hc{flex:1 1 auto}
 .steph{font-weight:700;font-size:18px}
 .pc0{--c:var(--p1)}.pc1{--c:var(--p2)}
 .chip.pcc{border:2px solid var(--c);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--c) 8%,var(--card))}.chip.pcc:active{background:color-mix(in srgb,var(--c) 24%,var(--card))}
+.btn.off{opacity:.45}.nerr{margin:-4px 0 6px}
 .pd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:baseline;flex:none}
 .steph.pcs{border-left:5px solid var(--c);padding-left:10px}
 .opts.sg{align-items:start}.strk{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:8px 8px 10px;text-align:center}.strk svg{display:block;border-radius:8px;background:#dfe8f3;pointer-events:none;width:100%;height:auto}.strk.lefty svg{transform:scaleX(-1)}.strk b{font-size:19px}
@@ -590,7 +591,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));set('--p2big',`light-dark(${t.p2d||t.p2[0]},${t.p2[1]})`);set('--p2bigink',`light-dark(#ffffff,${t.p2i[1]})`);
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.7.3';
+const VERSION='2.7.4';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -815,11 +816,11 @@ V.players=()=>`<h2>Players</h2><div class="grid2"><button class="btn pri" data-a
 
 V.player=()=>{const p=S.arg?byId('players',S.arg):{hand:'R'};if(!p)return V.players();
   return`<h2>${S.arg?'Edit player':'Add player'}</h2><form id="playerForm">
-  <label class="f">Name<input type="text" name="name" required value="${esc(p.name)}" autocomplete="off"></label>
+  <label class="f">Name<input type="text" name="name" value="${esc(p.name)}" autocomplete="off"></label><p class="err nerr" hidden>Enter the player's name to save.</p>
   <div class="f"><b style="font-size:15px">Plays</b>${seg('hand',[['R','Right-handed'],['L','Left-handed']],p.hand)}</div>
   <div class="grid2"><label class="f">City<input type="text" name="city" value="${esc(p.city)}"></label><label class="f">State<input type="text" name="state" maxlength="20" value="${esc(p.state)}"></label></div>
   <label class="f">Notes<textarea name="notes" placeholder="Strengths, tendencies, ranking…">${esc(p.notes)}</textarea></label>
-  <button class="btn pri" type="submit">Save player</button>
+  <button class="btn pri${(p.name||'').trim()?'':' off'}" type="submit" aria-disabled="${(p.name||'').trim()?'false':'true'}">Save player</button>
   ${S.arg?`<button class="btn danger" type="button" data-act="delPlayer" data-id="${esc(p.id)}">Delete player</button>`:''}</form>`};
 
 V.formats=()=>`<h2>Match formats</h2><button class="btn pri" data-act="go" data-v="format">Add format</button><div class="list" style="margin-top:14px">
@@ -832,7 +833,7 @@ function fmtDesc(f){const need=Math.ceil(f.sets/2);
 
 V.format=()=>{const f=S.arg?byId('formats',S.arg):{sets:3,games:6,tbAt:6,tbPts:7,final:'mtb',mtbPts:10,noAd:false};if(!f)return V.formats();
   return`<h2>${S.arg?'Edit format':'New format'}</h2><form id="formatForm">
-  <label class="f">Name<input type="text" name="name" required value="${esc(f.name)}" placeholder="e.g. USTA L4 format"></label>
+  <label class="f">Name<input type="text" name="name" value="${esc(f.name)}" placeholder="e.g. USTA L4 format" autocomplete="off"></label><p class="err nerr" hidden>Enter a name for this format to save it.</p>
   <div class="f"><b style="font-size:15px">Sets</b>${seg('sets',[[1,'1 set'],[3,'Best of 3'],[5,'Best of 5']],f.sets)}</div>
   <div class="grid2"><label class="f">Games per set${sel('games',[[4,'4'],[6,'6'],[8,'8 (pro set)']],f.games)}</label>
   <label class="f">Tiebreak to${sel('tbPts',[[7,'7 points'],[10,'10 points']],f.tbPts)}</label></div>
@@ -840,7 +841,7 @@ V.format=()=>{const f=S.arg?byId('formats',S.arg):{sets:3,games:6,tbAt:6,tbPts:7
   <label class="f">Match tiebreak to${sel('mtbPts',[[7,'7 points'],[10,'10 points']],f.mtbPts)}</label>
   <div class="f"><b style="font-size:15px">Deuce games</b>${seg('noAd',[['0','Ad scoring'],['1','No-ad (deciding point)']],f.noAd?'1':'0')}</div>
   <p class="note">Tiebreak is played when games reach the games-per-set number (e.g. 6-6).</p>
-  <button class="btn pri" type="submit">Save format</button>
+  <button class="btn pri${(f.name||'').trim()?'':' off'}" type="submit" aria-disabled="${(f.name||'').trim()?'false':'true'}">Save format</button>
   ${S.arg?`<button class="btn danger" type="button" data-act="delFormat" data-id="${esc(f.id)}">Delete format</button>`:''}</form>`};
 
 const NMKEY='cs:nmlast';
@@ -1158,14 +1159,16 @@ document.addEventListener('change',e=>{
   if(e.target.id==='filter'){S.filter=e.target.value;render()}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const pos=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(pos,pos)}});
+function needName(form){const er=form.querySelector('.nerr'),inp=form.querySelector('input[name=name]');if(er)er.hidden=false;if(inp)inp.focus()}
+document.addEventListener('input',e=>{const t=e.target;if(t.name==='name'&&t.form&&/^(format|player)Form$/.test(t.form.id)){const ok=!!t.value.trim(),b=t.form.querySelector('button[type=submit]');b.classList.toggle('off',!ok);b.setAttribute('aria-disabled',String(!ok));const er=t.form.querySelector('.nerr');if(ok&&er)er.hidden=true}});
 document.addEventListener('submit',e=>{e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));
   if(e.target.id==='authForm')return doAuth(fd);if(e.target.id==='resetForm')return doReset(fd);
-  if(e.target.id==='playerForm'){const name=fd.name.trim();if(!name)return;
+  if(e.target.id==='playerForm'){const name=fd.name.trim();if(!name)return needName(e.target);
     const p=S.arg?byId('players',S.arg):{id:newId(),created:Date.now()};
     Object.assign(p,{name,hand:fd.hand==='L'?'L':'R',city:fd.city.trim(),state:fd.state.trim(),notes:fd.notes.trim()});
     const slot=!S.arg&&S.draft&&S.draft.pendingSlot;
     if(!S.arg)S.players.push(p);save('players',p);toast('Player saved');if(slot)S.draft[slot]=p.id;return back()}
-  if(e.target.id==='formatForm'){const name=fd.name.trim();if(!name)return;
+  if(e.target.id==='formatForm'){const name=fd.name.trim();if(!name)return needName(e.target);
     const f=S.arg?byId('formats',S.arg):{id:newId()};const games=+fd.games;
     Object.assign(f,{name,sets:+fd.sets,games,tbAt:games,tbPts:+fd.tbPts,final:fd.final,mtbPts:+fd.mtbPts,noAd:fd.noAd==='1'});
     if(!S.arg)S.formats.push(f);save('formats',f);toast('Format saved');return back()}
