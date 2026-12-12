@@ -13,7 +13,7 @@
    PICTURE: the live scoreboard itself, big, at the top of the match screen.
    COLOUR and TYPE: court blue band, player 1 blue, player 2 ball yellow; Barlow + Barlow Condensed numerals.
    LAYOUT: one phone-width column, thumb-sized buttons at the bottom. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1520);--card:light-dark(#f3f5f7,#12202e);--ink:light-dark(#0c1a28,#e9eff5);--mut:light-dark(#5b6b7a,#93a4b5);--line:light-dark(#dde3e9,#22344a);--court:#1c4f8a;--board:light-dark(#0f2c4c,#06121e);--p1:light-dark(#1f6fd1,#5ea3ff);--p2:light-dark(#e0b400,#ffd84a);--p2ink:#1b1600;--bad:light-dark(#c62828,#ff7a7a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1520);--card:light-dark(#f3f5f7,#12202e);--ink:light-dark(#0c1a28,#e9eff5);--mut:light-dark(#5b6b7a,#93a4b5);--line:light-dark(#dde3e9,#22344a);--court:#1c4f8a;--board:light-dark(#0f2c4c,#06121e);--p1:light-dark(#1f6fd1,#5ea3ff);--p2:light-dark(#e0b400,#ffd84a);--p2big:light-dark(#a67c00,#ffd84a);--p2bigink:light-dark(#ffffff,#1b1600);--p2ink:#1b1600;--bad:light-dark(#c62828,#ff7a7a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -24,6 +24,7 @@ button{cursor:pointer;border:0;background:none}
 .num{font-family:"Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1520);--card:light-dark(#f3f5f7,#12202e);--ink:light-dark(#0c1a28,#e9eff5);--mut:light-dark(#5b6b7a,#93a4b5);--line:light-dark(#dde3e9,#22344a);--court:#1c4f8a;--board:light-dark(#0f2c4c,#06121e);--p1:light-dark(#1f6fd1,#5ea3ff);--p2:light-dark(#e0b400,#ffd84a);--p2ink:#1b1600;--bad:light-dark(#c62828,#ff7a7a)}
 <meta name="theme-color" content="#1c4f8a">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -136,7 +137,7 @@ main.live>.cm.hc{flex:1 1 auto}
 .bigs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bigb{min-height:132px;border-radius:16px;font:700 22px/1.15 "Barlow Condensed",sans-serif;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;word-break:break-word}
 .bigb small{font:600 14px Barlow,sans-serif;opacity:.85}
-.bigb.p0{background:var(--p1);color:#fff}.bigb.p1{background:var(--p2);color:var(--p2ink)}
+.bigb.p0{background:var(--p1);color:#fff}.bigb.p1{background:var(--p2big);color:var(--p2bigink)}
 .bigb:active{transform:scale(.98)}
 .srv{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
 .srv .lbl{font-weight:600}
@@ -203,7 +204,7 @@ main.live>.cm.hc{flex:1 1 auto}
 .av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font:700 12px/1 Barlow,sans-serif;flex:none}
 .av.p0{background:var(--p1);color:var(--p1i,#fff)}.av.p1{background:var(--p2);color:var(--p2ink)}
 .board .av.p0{background:var(--p1b);color:var(--p1bi)}.board .av.p1{background:var(--p2b);color:var(--p2bi)}
-.bigb .av{width:38px;height:38px;font-size:14px;background:rgba(255,255,255,.25);color:inherit}.bigb.p1 .av{background:rgba(0,0,0,.12)}
+.bigb .av{width:38px;height:38px;font-size:14px;background:rgba(255,255,255,.25);color:inherit}.bigb.p1 .av{background:light-dark(rgba(255,255,255,.25),rgba(0,0,0,.12))}
 .avs{display:flex;flex:none}.avs .av{width:32px;height:32px;box-shadow:0 0 0 2px var(--card)}.avs .av+.av{margin-left:-8px}
 .brow .nm{border-left:0;padding-left:0;display:flex;align-items:center;gap:8px;overflow:visible}.brow .nm .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .cm{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:10px}
@@ -277,6 +278,14 @@ main.live>.sheet{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:
 function firstServer(m){return m.toss.choice==='serve'?m.toss.w:1-m.toss.w}
 function curSrv(st){const t=st.tb;if(!t)return st.srv;if(t.n===0)return t.s;return Math.floor((t.n-1)/2)%2===0?1-t.s:t.s}
 function isBP(st,f){if(st.tb)return false;const r=1-st.srv,a=st.p[r]+1,b=st.p[st.srv];return a>=4&&(f.noAd||a-b>=2)}
+function ptFlag(st,f){/* Match point / Set point for either player; empty when neither */
+  if(st.done||!f)return'';const need=Math.ceil(f.sets/2);let sp=false,mp=false;
+  for(const i of[0,1]){const o=1-i;let sw=false;
+    if(st.tb){const t=st.tb,a=t.pts[i]+1;sw=a>=t.to&&a-t.pts[o]>=2}
+    else{const a=st.p[i]+1,b=st.p[o];if(a>=4&&(f.noAd||a-b>=2)){const g=st.g[i]+1;sw=g>=f.games&&g-st.g[o]>=2}}
+    if(sw){sp=true;if(st.won[i]+1>=need)mp=true}}
+  return mp?'Match point':sp?'Set point':'';
+}
 function winSet(st,f,need,w,t){
   const games=st.g[0]+st.g[1];
   st.sets.push({g:t&&t.m?[w===0?1:0,w===1?1:0]:[st.g[0],st.g[1]],tb:t?[t.pts[0],t.pts[1]]:null,m:!!(t&&t.m)});
@@ -570,19 +579,19 @@ S.mom=true;try{S.mom=localStorage.getItem('cs:mom')!=='0'}catch(e){}
 S.viewOpen=false;S.themeOpen=false;
 
 const THEMES=[
- {id:'classic',name:'Classic',court:'#1c4f8a',board:['#0f2c4c','#06121e'],p1:['#1f6fd1','#5ea3ff'],p2:['#e0b400','#ffd84a'],p1i:['#ffffff','#06121e'],p2i:['#1b1600','#1b1600'],cout:'#12304d',cin:'#1f6b52',tab:'#7fb6ff',card:'#0f2a4a',line:'#25456b'},
- {id:'hard',name:'Hard court',court:'#0b3a8f',board:['#0a2557','#050f24'],p1:['#0b7fc4','#5cc8ff'],p2:['#d98200','#ffb84d'],p1i:['#ffffff','#04111c'],p2i:['#1b1000','#1b1000'],cout:'#0a2a66',cin:'#2a6fd6',tab:'#8fc4ff',card:'#0a2557',line:'#24448a'},
+ {id:'classic',p2d:'#a67c00',name:'Classic',court:'#1c4f8a',board:['#0f2c4c','#06121e'],p1:['#1f6fd1','#5ea3ff'],p2:['#e0b400','#ffd84a'],p1i:['#ffffff','#06121e'],p2i:['#1b1600','#1b1600'],cout:'#12304d',cin:'#1f6b52',tab:'#7fb6ff',card:'#0f2a4a',line:'#25456b'},
+ {id:'hard',p2d:'#b86a00',name:'Hard court',court:'#0b3a8f',board:['#0a2557','#050f24'],p1:['#0b7fc4','#5cc8ff'],p2:['#d98200','#ffb84d'],p1i:['#ffffff','#04111c'],p2i:['#1b1000','#1b1000'],cout:'#0a2a66',cin:'#2a6fd6',tab:'#8fc4ff',card:'#0a2557',line:'#24448a'},
  {id:'grass',name:'Grass',court:'#1b5e3a',board:['#0f3a24','#07160e'],p1:['#2e8b57','#6fe0a0'],p2:['#7b3fb5','#c9a0f5'],p1i:['#ffffff','#04140b'],p2i:['#ffffff','#1a0a2b'],cout:'#164a2e',cin:'#3f8f4f',tab:'#8fe5b3',card:'#0f3a24',line:'#25603f'},
  {id:'clay',name:'Clay',court:'#a8431e',board:['#5a2512','#220d06'],p1:['#1f7a5a','#4fd1a1'],p2:['#c2410c','#ff9a66'],p1i:['#ffffff','#04140d'],p2i:['#ffffff','#1f0a00'],cout:'#7a2f14',cin:'#c8643a',tab:'#ffb590',card:'#3a190c',line:'#6a3420'},
- {id:'ball',name:'Night ball',court:'#0e3b34',board:['#0a2e28','#05130f'],p1:['#0f9d8a','#5eead4'],p2:['#a8b800','#d7f03c'],p1i:['#ffffff','#03130f'],p2i:['#141800','#141800'],cout:'#0a2a25',cin:'#1f6b52',tab:'#7ff0dc',card:'#0a2e28',line:'#1f5a50'}
+ {id:'ball',p2d:'#7d8a00',name:'Night ball',court:'#0e3b34',board:['#0a2e28','#05130f'],p1:['#0f9d8a','#5eead4'],p2:['#a8b800','#d7f03c'],p1i:['#ffffff','#03130f'],p2i:['#141800','#141800'],cout:'#0a2a25',cin:'#1f6b52',tab:'#7ff0dc',card:'#0a2e28',line:'#1f5a50'}
 ];
 S.pal='classic';try{S.pal=localStorage.getItem('cs:pal')||'classic'}catch(e){}
 function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'classic'))||THEMES[0];S.P=t;
   const r=document.documentElement.style,ld=a=>`light-dark(${a[0]},${a[1]})`,set=(k,v)=>r.setProperty(k,v);
-  set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));
+  set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));set('--p2big',`light-dark(${t.p2d||t.p2[0]},${t.p2[1]})`);set('--p2bigink',`light-dark(#ffffff,${t.p2i[1]})`);
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.7.1';
+const VERSION='2.7.3';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -881,7 +890,7 @@ V.watch=()=>{const W=S.watch||{state:'loading'};
   if(W.state==='gone')return`<div class="empty">This live link is not active. The match may be over, or sharing was turned off.</div>${cta}`;
   const pop=k=>(Watch.chg&&Watch.chg[k]?' pop':'');
   const m=W.m,{st,info}=replay(m),f=m.f,pt=ptText(st,f),sv=curSrv(st);
-  let flag='';if(!st.done){if(st.tb)flag=st.tb.m?'Match tiebreak':'Tiebreak';else if(isBP(st,f))flag='Break point';else if(st.p[0]>=3&&st.p[1]>=3)flag=f.noAd?'Deciding point':st.p[0]===st.p[1]?'Deuce':'Advantage'}
+  let flag='';if(!st.done){if(ptFlag(st,f))flag=ptFlag(st,f);else if(st.tb)flag=st.tb.m?'Match tiebreak':'Tiebreak';else if(isBP(st,f))flag='Break point';else if(st.p[0]>=3&&st.p[1]>=3)flag=f.noAd?'Deciding point':st.p[0]===st.p[1]?'Deuce':'Advantage'}
   const rows=[0,1].map(i=>`<div class="brow p${i}"><span class="nm">${av(m,i)}<span class="t">${esc(m.p[i].name)}</span>${!st.done&&sv===i?BALL:''}</span>
     <span class="sets num">${st.sets.map((x,j)=>`<span class="${x.m?(x.tb[i]>x.tb[1-i]?'won':''):(x.g[i]>x.g[1-i]?'won':'')}${pop('s'+j+'_'+i)}">${x.m?x.tb[i]:x.g[i]}${x.tb&&!x.m?`<sup>${x.tb[i]}</sup>`:''}</span>`).join('')}${!st.done&&!(st.tb&&st.tb.m)?`<span class="cur${pop('g'+i)}">${st.g[i]}</span>`:''}</span>
     <span class="pt num${pop('p'+i)}">${st.done?(st.winner===i?'✓':''):esc(pt[i])}</span></div>`).join('');
@@ -903,7 +912,7 @@ function displaySheet(m){
   <button class="btn pri" data-act="vclose">Done</button>${m.pts.length?'<button class="btn danger" data-act="endEarly">End match early…</button>':''}</div></div>`}
 V.live=()=>{const m=byId('matches',S.arg);if(!m)return V.home();
   const{st,info}=replay(m),f=m.f,pt=ptText(st,f),sv=curSrv(st),ui=S.ui||(S.ui=freshUI());
-  let flag='';if(!st.done){if(st.tb)flag=st.tb.m?'Match tiebreak':'Tiebreak';else if(isBP(st,f))flag='Break point';else if(st.p[0]>=3&&st.p[1]>=3)flag=f.noAd?'Deciding point':st.p[0]===st.p[1]?'Deuce':'Advantage'}
+  let flag='';if(!st.done){if(ptFlag(st,f))flag=ptFlag(st,f);else if(st.tb)flag=st.tb.m?'Match tiebreak':'Tiebreak';else if(isBP(st,f))flag='Break point';else if(st.p[0]>=3&&st.p[1]>=3)flag=f.noAd?'Deciding point':st.p[0]===st.p[1]?'Deuce':'Advantage'}
   const rows=[0,1].map(i=>`<div class="brow p${i}"><span class="nm">${av(m,i)}<span class="t">${esc(m.p[i].name)}</span>${!st.done&&sv===i?BALL:''}</span>
     <span class="sets num">${st.sets.map(s=>`<span class="${s.m?(s.tb[i]>s.tb[1-i]?'won':''):(s.g[i]>s.g[1-i]?'won':'')}">${s.m?s.tb[i]:s.g[i]}${s.tb&&!s.m?`<sup>${s.tb[i]}</sup>`:''}</span>`).join('')}${!st.done&&!(st.tb&&st.tb.m)?`<span class="cur">${st.g[i]}</span>`:''}</span>
     <span class="pt num">${st.done?(st.winner===i?'✓':''):esc(pt[i])}</span></div>`).join('');
@@ -1062,7 +1071,9 @@ function liveAct(a,el){const m=byId('matches',S.arg),ui=S.ui;if(!m)return;const 
   if(a==='ace')return commit({w:sv,e:'A',sv:ui.sv});
   if(a==='fault'){if(ui.sv===1){ui.sv=2;return render()}return commit({w:1-sv,e:'DF',sv:2})}
   if(a==='net'){const k='n'+el.dataset.i;ui[k]=!ui[k];return render()}
-  if(a==='cancel'){Object.assign(ui,{step:'serve',w:undefined,e:undefined,st:undefined,sh:undefined});return render()}
+  if(a==='cancel'){const prev={dir:['shot','sh'],shot:['stroke','st'],stroke:['end','e']}[ui.step];
+    if(prev){ui[prev[1]]=undefined;ui.step=prev[0];return render()}
+    Object.assign(ui,{step:'serve',w:undefined,e:undefined,st:undefined,sh:undefined,d:undefined});return render()}
   if(a==='commit')return commit({w:ui.w,e:ui.e,st:ui.st,sh:ui.sh,d:ui.d});
   if(a==='pick'){if(el.dataset.k==='sh'&&el.dataset.val==='RT'&&el.disabled)return;ui[el.dataset.k]=el.dataset.val;
     const next={e:'stroke',st:'shot',sh:ui.e==='W'?null:'dir',d:null}[el.dataset.k];
