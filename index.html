@@ -161,6 +161,13 @@ main.live>.cm.hc{flex:1 1 auto}
 .ktl{font-size:12px;line-height:1.2;opacity:.8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:350px){.ktl{white-space:normal}}
 .ktv{display:flex;gap:3px;height:6px;margin-top:5px}.ktv i{border-radius:4px}.ktdots{display:flex;gap:4px;margin-top:5px;height:8px;align-items:center;overflow:hidden}.ktdots i{flex:0 1 8px;min-width:3px;aspect-ratio:1/1;border-radius:50%;border:1.5px solid var(--c);box-sizing:border-box}.ktdots i.on{background:var(--c)}
+.ctrl.dn{flex:0 0 auto}main.live>.wincard{flex:1 1 auto}.wincard{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:8px}
+.wt{width:min(52vw,210px);animation:wpopin .6s cubic-bezier(.2,1.4,.4,1) both}.wt svg{display:block;width:100%;height:auto;max-height:30vh}
+.wl{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:800;letter-spacing:.22em;opacity:.8}.wl .pd{margin:0}
+.wn{font-size:clamp(26px,8vw,36px);font-weight:800;line-height:1.1;overflow-wrap:anywhere;max-width:100%}
+.ws{font-size:20px;font-weight:600;opacity:.75;font-variant-numeric:tabular-nums}
+@keyframes wpopin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.wt{animation:none}}
 .btn.off{opacity:.45}.nerr{margin:-4px 0 6px}
 .pd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:baseline;flex:none}
 .steph.pcs{border-left:5px solid var(--c);padding-left:10px}
@@ -598,7 +605,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));set('--p2big',`light-dark(${t.p2d||t.p2[0]},${t.p2[1]})`);set('--p2bigink',`light-dark(#ffffff,${t.p2i[1]})`);
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.8';
+const VERSION='2.9';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -940,13 +947,16 @@ V.live=()=>{const m=byId('matches',S.arg);if(!m)return V.home();
     <span class="pt num">${st.done?(st.winner===i?'✓':''):esc(pt[i])}</span></div>`).join('');
   const inStep=!st.done&&m.mode==='detailed'&&ui.step!=='serve';
   let ctrl='';
-  if(st.done)ctrl=`<div class="done">Match over: ${esc(matchLine(m))}</div><button class="btn pri" data-act="go" data-v="summary" data-id="${esc(m.id)}">View match stats</button>`;
+  if(st.done)ctrl=`<button class="btn pri" data-act="go" data-v="summary" data-id="${esc(m.id)}">View match stats</button>`;
   else if(m.mode==='simple')ctrl=`<div class="srv"><span class="lbl" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${esc(m.p[sv].name.split(" ")[0])}</b> serving</span><button class="chip" data-act="sdf">Double fault</button><button class="chip" data-act="sace">Ace</button></div><div class="bigs">${[0,1].map(i=>bigBtn(m,i)).join('')}</div>`;
   else ctrl=detailCtrl(m,sv);
   return`<div class="board">${rows}<div class="bmeta"><span class="mt">${esc(m.tour||'Match')} · Set ${Math.min(st.set+1,m.f.sets)}</span><span class="flag">${esc(flag)}</span>${st.done||IN_CLAUDE?'':`<button class="vbtn ibtn" data-act="shareOpen" aria-label="Share live score">${shareIcon(16)}${Share.on(m.id)?'<span class="shd" aria-label="Sharing live"></span>':''}</button>`}${st.done?'':`<button class="vbtn" data-act="view" aria-label="Display options"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>View</button>`}</div></div>
-  ${inStep?`<div class="sheet">${ctrl}</div>`:`${showCard(m)&&!st.done?courtCard(m,st,info,ui):''}
-  <div class="ctrl${!st.done&&!showCourt(m)?' fill':''}">${ctrl}</div>`}
+  ${inStep?`<div class="sheet">${ctrl}</div>`:`${showCard(m)&&!st.done?courtCard(m,st,info,ui):''}${st.done?winCard(m,st):''}
+  <div class="ctrl${!st.done&&!showCourt(m)?' fill':''}${st.done?' dn':''}">${ctrl}</div>`}
   <div class="bar"><div class="in"><button class="btn" data-act="undo" ${m.pts.length||ui.step!=='serve'||ui.sv===2?'':'disabled'}>Undo</button><button class="btn" data-act="go" data-v="summary" data-id="${esc(m.id)}">Stats</button><button class="btn" data-act="home">Leave</button></div></div>${S.viewOpen&&!st.done?displaySheet(m):''}${S.endOpen&&!st.done?endSheet(m):''}${S.shareOpen?shareSheet(m):''}`};
+const trophyArt=()=>`<svg viewBox="0 0 140 140" width="100%" aria-hidden="true" focusable="false"><g fill="var(--c)"><path d="M42 22h56v28c0 22-13 36-28 38-15-2-28-16-28-38z"/><rect x="62" y="86" width="16" height="18"/><rect x="44" y="102" width="52" height="12" rx="5"/></g><g fill="none" stroke="var(--c)" stroke-width="8" stroke-linecap="round"><path d="M42 30H27c0 20 8 30 20 33"/><path d="M98 30h15c0 20-8 30-20 33"/></g><circle cx="70" cy="52" r="17" fill="#d7f03c" stroke="#0f2a4a" stroke-width="3"/><path d="M58 40c8 8 8 24 0 32M82 40c-8 8-8 24 0 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><g class="kc" fill="var(--c)"><circle cx="16" cy="18" r="3.4"/><circle cx="126" cy="14" r="3"/><circle cx="8" cy="64" r="2.4"/><circle cx="132" cy="62" r="3.4"/></g><g class="kc" fill="#d7f03c" stroke="#0f2a4a" stroke-width="1.2"><circle cx="30" cy="8" r="3.6"/><circle cx="112" cy="6" r="3.2"/><circle cx="124" cy="86" r="3"/><circle cx="14" cy="90" r="3.4"/></g></svg>`;
+function winCard(m,st){const w=st.winner;if(w!==0&&w!==1)return'';
+  return`<div class="wincard pc${w}"><div class="wt">${trophyArt()}</div><div class="wl"><i class="pd"></i>WINNER<i class="pd"></i></div><div class="wn">${esc(m.p[w].name)}</div><div class="ws num">${esc(scoreStr(st,w===1))}</div></div>`}
 const freshUI=()=>({step:'serve',sv:1,n0:false,n1:false});
 function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
   if(ui.step==='serve')return`<div class="srv"><span class="lbl"><b>${ui.sv===1?'1st serve':'2nd serve'}</b> ${N(sv)}</span><button class="chip" data-act="fault">${ui.sv===1?'Fault':'Double fault'}</button><button class="chip" data-act="ace">Ace</button></div>
