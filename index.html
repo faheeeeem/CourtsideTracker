@@ -154,6 +154,13 @@ main.live>.cm.hc{flex:1 1 auto}
 .steph{font-weight:700;font-size:18px}
 .pc0{--c:var(--p1)}.pc1{--c:var(--p2)}
 .chip.pcc{border:2px solid var(--c);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--c) 8%,var(--card))}.chip.pcc:active{background:color-mix(in srgb,var(--c) 24%,var(--card))}
+.kts{margin:12px 0 4px}.kts h3{margin:0 0 7px}.ktg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kti{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 7%,var(--card));border-radius:12px;padding:6px 9px 8px;min-width:0}
+.ktt{display:flex;align-items:center;justify-content:space-between;gap:6px}.ktw{display:flex;align-items:center;gap:6px;font-size:12.5px;min-width:0}.ktw b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ktw .av{width:20px;height:20px;font-size:9px;flex:none}
+.ktn{font-size:25px;font-weight:800;line-height:1.1;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap}.ktn small{font-size:16px;font-weight:700;opacity:.55;margin:0 1px}
+.ktl{font-size:12px;line-height:1.2;opacity:.8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:350px){.ktl{white-space:normal}}
+.ktv{display:flex;gap:3px;height:6px;margin-top:5px}.ktv i{border-radius:4px}.ktdots{display:flex;gap:4px;margin-top:5px;height:8px;align-items:center;overflow:hidden}.ktdots i{flex:0 1 8px;min-width:3px;aspect-ratio:1/1;border-radius:50%;border:1.5px solid var(--c);box-sizing:border-box}.ktdots i.on{background:var(--c)}
 .btn.off{opacity:.45}.nerr{margin:-4px 0 6px}
 .pd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:baseline;flex:none}
 .steph.pcs{border-left:5px solid var(--c);padding-left:10px}
@@ -591,7 +598,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));set('--p2big',`light-dark(${t.p2d||t.p2[0]},${t.p2[1]})`);set('--p2bigink',`light-dark(#ffffff,${t.p2i[1]})`);
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.7.4';
+const VERSION='2.8';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -720,6 +727,21 @@ function statBar(r){const a=cell(r.a),b=cell(r.b);let w=-1;if(a.v!==null&&b.v!==
   return`<div class="sr${w>=0?' w'+w:''}"><div class="sl">${esc(r.label)}</div>${Vc(r.a,0)}<div class="sb l"><i class="p0" style="width:${len(r.a).toFixed(1)}%"></i></div><div class="sb r"><i class="p1" style="width:${len(r.b).toFixed(1)}%"></i></div>${Vc(r.b,1)}</div>`}
 
 /* ---------- views ---------- */
+/* Key takeaways as tiles. TAKEAWAY_STYLE='tiles' (v2.8) or 'text' (the v2.7.4 list of sentences; insights() still builds it). Change the constant to switch back. */
+const TAKEAWAY_STYLE='tiles';
+function tilesHTML(m,filter){const{s,det,srvK}=stats(m,filter);if(!det)return'';
+  const C='var(--c)',L='color-mix(in srgb,var(--c) 30%,transparent)',seg=a=>`<div class="ktv">${a.map(([w,c])=>`<i style="flex:${Math.max(w,.001)};background:${c}"></i>`).join('')}</div>`;
+  const mx3=x=>{const b=x.bk,v=[b.DN||0,b.DL||0,b.DW||0],t=v[0]+v[1]+v[2],d=Math.max(...v);return{v,t,d,i:v.indexOf(d)}};
+  const D=[
+   {q:x=>x.win+x.ue>0,t:x=>({big:`${x.win}<small>:</small>${x.ue}`,lab:'winners : unforced',vis:seg([[x.win,C],[x.ue,L]])})},
+   {q:x=>srvK&&x.f1>=5&&x.s2>=3,h:x=>srvK&&x.f1>0,t:x=>({big:`${pct(x.f1w,x.f1)}%`,lab:`won on 1st · 2nd ${x.s2?pct(x.s2w,x.s2)+'%':'—'}`,vis:seg([[pct(x.f1w,x.f1),C],[100-pct(x.f1w,x.f1),'color-mix(in srgb,var(--c) 12%,transparent)']])})},
+   {q:x=>x.bpo>=2,h:x=>x.bpo>0,t:x=>({big:`${x.bpw}<small>/${x.bpo}</small>`,lab:'break points converted',vis:`<div class="ktdots">${Array.from({length:Math.min(x.bpo,14)},(_,k)=>`<i class="${k<x.bpw?'on':''}"></i>`).join('')}</div>`})},
+   {q:x=>{const f=x.bk.UEFH||0,b=x.bk.UEBH||0,t=f+b;return t>=4&&Math.max(f,b)/t>=.65},h:x=>(x.bk.UEFH||0)+(x.bk.UEBH||0)>0,t:x=>{const f=x.bk.UEFH||0,b=x.bk.UEBH||0,bh=b>f;return{big:`${Math.max(f,b)}<small>/${f+b}</small>`,lab:`unforced, off ${bh?'backhand':'forehand'}`,vis:seg(bh?[[f,L],[b,C]]:[[f,C],[b,L]])}}},
+   {q:x=>{const d=mx3(x);return d.t>=5&&d.d/d.t>=.5},h:x=>mx3(x).t>0,t:x=>{const d=mx3(x);return{big:`${d.d}<small>/${d.t}</small>`,lab:`errors ${['into the net','long','wide'][d.i]}`,vis:seg(d.v.map((w,k)=>[w,k===d.i?C:L]))}}}];
+  const rows=[];for(const d of D){if(rows.length>=4)break;const x=s.map(v=>v);if(!(d.q(x[0])||d.q(x[1])))continue;const has=d.h||d.q;rows.push([0,1].map(i=>has(x[i])?[i,d.t(x[i])]:null))}
+  if(!rows.length)return'';
+  const cell=c=>c?`<div class="kti pc${c[0]}"><div class="ktt"><span class="ktw">${av(m,c[0])}<b>${esc(m.p[c[0]].name.split(' ')[0])}</b></span><span class="ktn">${c[1].big}</span></div><div class="ktl">${esc(c[1].lab)}</div>${c[1].vis}</div>`:'<div></div>';
+  return`<div class="kts"><h3>Key takeaways</h3><div class="ktg">${rows.map(r=>cell(r[0])+cell(r[1])).join('')}</div></div>`}
 const V={};
 
 const BRAND='Courtside Tracker';
@@ -986,7 +1008,7 @@ V.summary=()=>{const m=byId('matches',S.arg);if(!m)return V.history();
   const flip=st.done&&st.winner===1;
   return`${m.sample?'<div class="ins" style="margin-bottom:10px"><b>This is a sample match.</b> The numbers are made up so you can see what the stats look like. Remove it any time.</div>':''}<div class="sumh"><div class="res">${esc(matchLine(m))}</div><div class="note">${esc([m.tour,lab(ROUNDS,m.round),fmtDate(m.date),m.loc,m.surf].filter(Boolean).join(' · '))} · ${esc(m.f.name)}${st.done?'':' · in progress'}</div></div>
   <div class="fchips" role="group" aria-label="Which part of the match">${[['all','Overall'],...Array.from({length:nSets},(_,i)=>[String(i),(m.f.final==='mtb'&&i===m.f.sets-1)?'Match tiebreak':'Set '+(i+1)])].map(([v,l])=>`<button class="chip${String(S.filter)===v?' on':''}" data-act="setf" data-f="${v}"${String(S.filter)===v?' aria-pressed="true"':''}>${l}</button>`).join('')}</div>
-  ${ins.length?`<div class="ins"><h3>Key takeaways</h3>${ins.map(([i,t])=>`<div class="in-r">${av(m,i)}<span><b>${esc(m.p[i].name.split(' ')[0])}</b> ${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${TAKEAWAY_STYLE==='tiles'?tilesHTML(m,S.filter):ins.length?`<div class="ins"><h3>Key takeaways</h3>${ins.map(([i,t])=>`<div class="in-r">${av(m,i)}<span><b>${esc(m.p[i].name.split(' ')[0])}</b> ${esc(t)}</span></div>`).join('')}</div>`:''}
   <div class="sth"><span class="who">${av(m,0)}<span>${esc(m.p[0].name)}</span></span><span class="who r"><span>${esc(m.p[1].name)}</span>${av(m,1)}</span></div>
   <div>${body}</div>
   ${det?'':'<p class="note">Winners, errors and serve stats appear once points are tracked in Detailed mode.</p>'}
