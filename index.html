@@ -179,6 +179,7 @@ main.live>.carea{flex:1 1 auto;min-height:240px;position:relative;touch-action:m
 .cl{position:absolute;background:#fff}.cnet{position:absolute;left:-5%;right:-5%;top:calc(50% - 4px);height:8px;background:repeating-linear-gradient(90deg,#9aa5b5 0 3px,#566174 3px 6px);border-top:2px solid #fff;border-radius:2px}
 .cpn{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:2px 12px;border-radius:99px;background:rgba(8,14,24,.78);color:#fff;pointer-events:none;white-space:nowrap;z-index:2}
 .cpn.t{top:1.5%}.cpn.b{bottom:1.5%}.cpn .pd{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}.cpn .ball{width:16px;height:16px}
+.cmom{position:absolute;left:8px;top:9px;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:4px;max-width:calc(50% - 70px);overflow:hidden;padding:3px 6px;border-radius:99px;background:rgba(8,14,24,.55)}.cmom .md{width:9px;height:9px;border:1px solid rgba(255,255,255,.55)}.cmom .md.g{margin-right:5px;outline-width:1.5px}
 .cflip{position:absolute;right:6px;top:6px;z-index:3;border:1px solid rgba(255,255,255,.35);background:rgba(8,14,24,.6);color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600}
 .cmk{position:absolute;width:15px;height:15px;margin:-7.5px 0 0 -7.5px;border-radius:50%;border:2px solid #fff;background:var(--c);font:800 9px/11px system-ui;color:#fff;text-align:center;font-style:normal}
 .cmk.pc1{color:#1b1600}.cmk.cur{width:26px;height:26px;margin:-13px 0 0 -13px;border-width:3px;animation:cpulse 1s infinite;z-index:5}@keyframes cpulse{50%{transform:scale(1.18)}}
@@ -187,7 +188,7 @@ main.live>.carea{flex:1 1 auto;min-height:240px;position:relative;touch-action:m
 .cpanel.pb{bottom:6px}.cpanel.pt2{top:6px}
 .cph{display:flex;align-items:center;gap:8px;min-width:0}.cph b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cph span{color:var(--mut);font-size:13px;white-space:nowrap}
 .csw{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}.cx{border:0;background:none;font-size:20px;color:var(--mut);padding:0 4px}
-.crow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crow.one{grid-template-columns:1fr}
 .cseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.cseg button{border:0;background:var(--card);padding:7px 2px;font-weight:700;font-size:14px}.cseg button.on{background:var(--c);color:#fff}.cpanel.pc1 .cseg button.on{color:var(--p2ink)}
 .cchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cc{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-weight:700;font-size:13px;padding:2px}.cc:active{background:color-mix(in srgb,var(--c) 28%,var(--card))}.cc:disabled{opacity:.35}.cc.go{border-style:dashed;font-weight:500}
 .cnets .cn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:34px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cnets .cn.on{background:var(--court);color:#fff;border-color:var(--court)}
@@ -628,7 +629,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));set('--p2big',`light-dark(${t.p2d||t.p2[0]},${t.p2[1]})`);set('--p2bigink',`light-dark(#ffffff,${t.p2i[1]})`);
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.11';
+const VERSION='2.12';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -1041,16 +1042,20 @@ function courtArea(m,st,info,ui,sv){const top=topP(m,info),bot=1-top,F=i=>esc(m.
   return`<div class="carea" data-act="ctap" role="application" aria-label="Tennis court. Tap where the last ball ended up.">
     <div class="cct"><i class="cl" style="left:0;right:0;top:23.1%;height:2px"></i><i class="cl" style="left:0;right:0;top:76.9%;height:2px"></i><i class="cl" style="left:calc(50% - 1px);width:2px;top:23.1%;height:53.8%"></i><i class="cnet"></i>${dots.join('')}${cur}</div>
     ${pill(top,'t')}${pill(bot,'b')}
+    ${S.mom&&info.length?cMom(m,info):''}
     <button class="cflip" data-act="cflip" aria-label="Flip ends">⇅ Ends</button>
     ${!m.pts.length&&!ui.cp?'<div class="cintro"><b>Inside the lines</b> = winner. <b>Outside</b> or in the <b>net</b> = error.<br>Tap where the last ball ended up.</div>':''}
     ${ui.cp?cPanel(m,ui,sv):''}</div>`}
+/* Momentum for Court tap mode: one slim row of dots in the green margin (TURN-OFF NOTE: remove this line, or switch Momentum off, if it clutters; see FUTURE-IDEAS) */
+function cMom(m,info){const from=Math.max(0,info.length-8);
+  return`<div class="cmom" role="img" aria-label="Last points, newest on the right">${info.slice(from).map((o,k)=>{const i=from+k;return`<i class="md p${m.pts[i].w}${o.gm?' g':''}${i===info.length-1?' last':''}"></i>`}).join('')}</div>`}
 function cPanel(m,ui,sv){const p=ui.cp,inn=p.mode==='in',F=i=>esc(m.p[i].name.split(' ')[0]);
-  const sub=inn?`landed ${p.dir}`:p.mode==='net'?'hit the net':p.dir==='W'?'went wide':'went long';
+  const sub=inn?`winner · landed ${p.dir}`:p.mode==='net'?'hit the net':p.dir==='W'?'went wide':'went long';
   const typ=inn?[['W','Winner'],['FE','Forced']]:[['UE','Unforced'],['FE','Forced']];
   const seg=(act,arr,cur)=>`<div class="cseg">${arr.map(([v,t])=>`<button data-act="${act}" data-v="${v}" class="${cur===v?'on':''}">${t}</button>`).join('')}</div>`;
   return`<div class="cpanel pc${p.h} ${p.y<.5?'pb':'pt2'}" data-act="noop">
     <div class="cph"><b>${F(p.h)}</b><span>${sub}</span><button class="csw" data-act="cwho">⇄ switch</button><button class="cx" data-act="ccancel" aria-label="Cancel">✕</button></div>
-    <div class="crow">${seg('ctyp',typ,p.e)}${seg('cst',[['FH','Forehand'],['BH','Backhand']],p.st)}</div>
+    <div class="crow${inn?' one':''}">${inn?'':seg('ctyp',typ,p.e)}${seg('cst',[['FH','Forehand'],['BH','Backhand']],p.st)}</div>
     <div class="cchips">${[['GS','Ground'],['V','Volley'],['OH','Overhead'],['DS','Drop'],['LB','Lob'],['SL','Slice'],['RT','Return']].map(([k,t])=>`<button class="cc" data-act="cshot" data-v="${k}"${k==='RT'&&p.h===sv?' disabled':''}>${t}</button>`).join('')}<button class="cc go" data-act="cshot" data-v="">Just save</button></div>
     <div class="crow cnets">${[0,1].map(i=>`<button class="cn ${ui['n'+i]?'on':''}" data-act="net" data-i="${i}" aria-pressed="${!!ui['n'+i]}">${F(i)} at net</button>`).join('')}</div></div>`}
 const freshUI=()=>({step:'serve',sv:1,n0:false,n1:false,cp:null});
@@ -1211,7 +1216,7 @@ function liveAct(a,el){const m=byId('matches',S.arg),ui=S.ui;if(!m)return;const 
   if(a==='cflip'){m.flip=m.flip?0:1;m.updated=Date.now();save('matches',m);ui.cp=null;return render()}
   if(ui.cp&&a==='ctyp'){ui.cp.e=el.dataset.v;ui.cp.t++;return render()}
   if(ui.cp&&a==='cst'){ui.cp.st=el.dataset.v;ui.cp.t++;return render()}
-  if(ui.cp&&a==='cwho'){ui.cp.h=1-ui.cp.h;ui.cp.t++;return render()}
+  if(ui.cp&&a==='cwho'){const q=ui.cp;q.h=1-q.h;q.t++;/* the other player hit it, so the ball was at the opposite end: turn the spot around (same as flipping ends) */for(const k of['cx','cy','x','y'])q[k]=Math.round((1-q[k])*1000)/1000;return render()}
   if(a==='ccancel'){ui.cp=null;return render()}
   if(ui.cp&&a==='cshot'){if(el.disabled)return;return cSave(m,el.dataset.v)}
   if(a==='undo'&&m.end){delete m.end;m.status='live';delete m.winner;delete m.score;m.updated=Date.now();save('matches',m);toast('Match reopened');return render()}
