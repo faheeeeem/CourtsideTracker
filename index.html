@@ -189,9 +189,9 @@ main.live>.carea{flex:1 1 auto;min-height:240px;position:relative;touch-action:m
 .cph{display:flex;align-items:center;gap:8px;min-width:0}.cph b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cph span{color:var(--mut);font-size:13px;white-space:nowrap}
 .csw{margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}.cx{border:0;background:none;font-size:20px;color:var(--mut);padding:0 4px}
 .crow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crow.one{grid-template-columns:1fr}
-.cseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.cseg button{border:0;background:var(--card);padding:7px 2px;font-weight:700;font-size:14px}.cseg button.on{background:var(--c);color:#fff}.cpanel.pc1 .cseg button.on{color:var(--p2ink)}
-.cchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cc{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-weight:700;font-size:13px;padding:2px}.cc:active{background:color-mix(in srgb,var(--c) 28%,var(--card))}.cc:disabled{opacity:.35}.cc.go{border-style:dashed;font-weight:500}
-.cnets .cn{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:34px;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cnets .cn.on{background:var(--court);color:#fff;border-color:var(--court)}
+.cseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.cseg button{border:0;background:var(--card);padding:7px 2px;font-weight:400;font-size:14px}.cseg button.on{background:var(--c);color:#fff;font-weight:700}.cwin{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:14px}.cwin:before{content:'\2713';font-weight:700;color:var(--c)}.cpanel.pc1 .cseg button.on{color:var(--p2ink)}
+.cchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cc{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-weight:400;font-size:13px;padding:2px}.cc:active{background:color-mix(in srgb,var(--c) 28%,var(--card))}.cc:disabled{opacity:.35}.cc.go{border-style:dashed;font-weight:500}
+.cnets{border-top:1px dashed var(--line);padding-top:6px}.cnets p{margin:0 0 5px;font-size:12px;color:var(--mut)}.cnets .cn{display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cnets .cbx{flex:none;width:18px;height:18px;border:2px solid var(--mut);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;font-weight:700}.cnets .cn.on{background:color-mix(in srgb,var(--court) 18%,var(--card));border-color:var(--court);font-weight:600}.cnets .cn.on .cbx{background:var(--court);border-color:var(--court);color:#fff}
 .btn.off{opacity:.45}.nerr{margin:-4px 0 6px}
 .pd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:baseline;flex:none}
 .steph.pcs{border-left:5px solid var(--c);padding-left:10px}
@@ -629,7 +629,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));set('--p2big',`light-dark(${t.p2d||t.p2[0]},${t.p2[1]})`);set('--p2bigink',`light-dark(#ffffff,${t.p2i[1]})`);
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.12.1';
+const VERSION='2.12.2';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -1055,9 +1055,9 @@ function cPanel(m,ui,sv){const p=ui.cp,inn=p.mode==='in',F=i=>esc(m.p[i].name.sp
   const seg=(act,arr,cur)=>`<div class="cseg">${arr.map(([v,t])=>`<button data-act="${act}" data-v="${v}" class="${cur===v?'on':''}">${t}</button>`).join('')}</div>`;
   return`<div class="cpanel pc${p.h} ${p.y<.5?'pb':'pt2'}" data-act="noop">
     <div class="cph"><b>${F(p.h)}</b><span>${sub}</span><button class="csw" data-act="cwho">⇄ switch</button><button class="cx" data-act="ccancel" aria-label="Cancel">✕</button></div>
-    <div class="crow${inn?' one':''}">${inn?'':seg('ctyp',typ,p.e)}${seg('cst',[['FH','Forehand'],['BH','Backhand']],p.st)}</div>
-    <div class="cchips">${[['GS','Ground'],['V','Volley'],['OH','Overhead'],['DS','Drop'],['LB','Lob'],['SL','Slice'],['RT','Return']].map(([k,t])=>`<button class="cc" data-act="cshot" data-v="${k}"${k==='RT'&&p.h===sv?' disabled':''}>${t}</button>`).join('')}<button class="cc go" data-act="cshot" data-v="">Just save</button></div>
-    <div class="crow cnets">${[0,1].map(i=>`<button class="cn ${ui['n'+i]?'on':''}" data-act="net" data-i="${i}" aria-pressed="${!!ui['n'+i]}">${F(i)} at net</button>`).join('')}</div></div>`}
+    <div class="crow">${inn?'<div class="cwin">Winner</div>':seg('ctyp',typ,p.e)}${seg('cst',[['FH','Forehand'],['BH','Backhand']],p.st)}</div>
+    <div class="cnets"><p>Who was at the net? (optional)</p><div class="crow">${[0,1].map(i=>`<button class="cn ${ui['n'+i]?'on':''}" data-act="net" data-i="${i}" aria-pressed="${!!ui['n'+i]}"><span class="cbx">${ui['n'+i]?'✓':''}</span>${F(i)}</button>`).join('')}</div></div>
+    <div class="cchips">${[['GS','Ground'],['V','Volley'],['OH','Overhead'],['DS','Drop'],['LB','Lob'],['SL','Slice'],['RT','Return']].map(([k,t])=>`<button class="cc" data-act="cshot" data-v="${k}"${k==='RT'&&p.h===sv?' disabled':''}>${t}</button>`).join('')}<button class="cc go" data-act="cshot" data-v="">Just save</button></div></div>`}
 const freshUI=()=>({step:'serve',sv:1,n0:false,n1:false,cp:null});
 function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
   if(ui.step==='serve')return`<div class="srv"><span class="lbl"><b>${ui.sv===1?'1st serve':'2nd serve'}</b> ${N(sv)}</span><button class="chip" data-act="fault">${ui.sv===1?'Fault':'Double fault'}</button><button class="chip" data-act="ace">Ace</button></div>
