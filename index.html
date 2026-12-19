@@ -13,7 +13,7 @@
    PICTURE: the live scoreboard itself, big, at the top of the match screen.
    COLOUR and TYPE: court blue band, player 1 blue, player 2 ball yellow; Barlow + Barlow Condensed numerals.
    LAYOUT: one phone-width column, thumb-sized buttons at the bottom. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1520);--card:light-dark(#f3f5f7,#12202e);--ink:light-dark(#0c1a28,#e9eff5);--mut:light-dark(#5b6b7a,#93a4b5);--line:light-dark(#dde3e9,#22344a);--court:#1c4f8a;--board:light-dark(#0f2c4c,#06121e);--p1:light-dark(#1f6fd1,#5ea3ff);--p2:light-dark(#e0b400,#ffd84a);--p2big:light-dark(#a67c00,#ffd84a);--p2bigink:light-dark(#ffffff,#1b1600);--p2ink:#1b1600;--bad:light-dark(#c62828,#ff7a7a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1520);--card:light-dark(#f3f5f7,#12202e);--ink:light-dark(#0c1a28,#e9eff5);--mut:light-dark(#5b6b7a,#93a4b5);--line:light-dark(#dde3e9,#22344a);--court:#1c4f8a;--board:light-dark(#0f2c4c,#06121e);--p1:light-dark(#1f6fd1,#5ea3ff);--p2:light-dark(#e0b400,#ffd84a);--p2big:light-dark(#a67c00,#ffd84a);--p2bigink:light-dark(#ffffff,#1b1600);--p2ink:#1b1600;--bad:light-dark(#c62828,#ff7a7a);--ok:light-dark(#1b7a3a,#6fd08c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -146,12 +146,12 @@ main.live>.cm.hc{flex:1 1 auto}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips .chip{flex:1 1 0}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .opts .chip{min-height:58px;font-size:17px}
-.dirb{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:6px 6px 8px;text-align:center;line-height:1.15}.dirb svg{display:block;border-radius:8px;pointer-events:none}.dirb b{font-size:17px}.dirb small{font-size:11.5px;font-weight:500;color:var(--mut)}
+.dirb{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:6px 6px 8px;text-align:center;line-height:1.15}.dirb svg{display:block;border-radius:8px;pointer-events:none}.dirb b{font-size:17px}.dirb small{font-size:11.5px;font-weight:500;color:var(--mut)}@media(max-height:700px){.dirb svg{max-height:96px;width:auto;margin:0 auto}}
 .nmf{display:grid;gap:14px}.nmf .two,.more .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nmf .two>label{min-width:0}.nmf select{width:100%;min-width:0}
 .morebtn{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}.morebtn small.s{display:block;font-size:13px;color:var(--mut);font-weight:500;margin-top:2px}.morebtn i{font-style:normal;color:var(--mut);font-weight:500}.morebtn .car{color:var(--mut);font-size:16px}
 .more{display:grid;gap:12px;padding:2px 0 4px}.more[hidden]{display:none}.chip.same{font-size:14px;text-align:left}
 .nmstart{position:sticky;bottom:calc(var(--bar) + 6px);padding:12px 0 6px;background:linear-gradient(to top,var(--bg) 72%,transparent)}.nmstart .err{margin:0 0 8px}
-.steph{font-weight:700;font-size:18px}
+.steph{font-weight:700;font-size:18px}.obar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:-4px 0 8px}.opill{display:inline-flex;align-items:center;gap:4px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}.opill.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}.opill.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--card))}.cpanel .obar{margin:-2px 0 0}@media(max-height:700px){.cpanel{gap:4px!important;padding:6px 8px 8px}.cpanel .cc{min-height:35px}.cnets .cn{min-height:33px}.cnets{padding-top:4px}.cnets p{display:none}.cpanel .nsx{display:inline}.cnets{border-top:0;padding-top:0}.cpanel .cseg button{padding:5px 2px}.cpanel .opill{padding:2px 8px}}.steph.shh{display:flex;align-items:center;justify-content:space-between;gap:8px}.steph.shh .opill{font-size:12px}
 .pc0{--c:var(--p1)}.pc1{--c:var(--p2)}
 .chip.pcc{border:2px solid var(--c);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--c) 8%,var(--card))}.chip.pcc:active{background:color-mix(in srgb,var(--c) 24%,var(--card))}
 .kts{margin:12px 0 4px}.kts h3{margin:0 0 7px}.ktg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -177,7 +177,7 @@ main.live>.carea{flex:1 1 auto;min-height:240px;position:relative;touch-action:m
 .carea:before{content:"";position:absolute;inset:0;background:#1d6b45;border-radius:14px}
 .cct{position:absolute;top:11%;height:78%;aspect-ratio:1/1.75;left:50%;transform:translateX(-50%);background:#1f5ea3;border:3px solid #fff;pointer-events:none}
 .cl{position:absolute;background:#fff}.cnet{position:absolute;left:-5%;right:-5%;top:calc(50% - 4px);height:8px;background:repeating-linear-gradient(90deg,#9aa5b5 0 3px,#566174 3px 6px);border-top:2px solid #fff;border-radius:2px}
-.cpn{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:2px 12px;border-radius:99px;background:rgba(8,14,24,.78);color:#fff;pointer-events:none;white-space:nowrap;z-index:2}
+.cpn{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:1px 12px;border-radius:99px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,rgba(8,14,24,.86));color:#fff;pointer-events:none;white-space:nowrap;z-index:2}
 .cpn.t{top:1.5%}.cpn.b{bottom:1.5%}.cpn .pd{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}.cpn .ball{width:16px;height:16px}
 .cmom{position:absolute;left:8px;top:9px;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:4px;max-width:calc(50% - 70px);overflow:hidden;padding:3px 6px;border-radius:99px;background:rgba(8,14,24,.55)}.cmom .md{width:9px;height:9px;border:1px solid rgba(255,255,255,.55)}.cmom .md.g{margin-right:5px;outline-width:1.5px}
 .cflip{position:absolute;right:6px;top:6px;z-index:3;border:1px solid rgba(255,255,255,.35);background:rgba(8,14,24,.6);color:#fff;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600}
@@ -191,7 +191,7 @@ main.live>.carea{flex:1 1 auto;min-height:240px;position:relative;touch-action:m
 .crow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crow.one{grid-template-columns:1fr}
 .cseg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.cseg button{border:0;background:var(--card);padding:7px 2px;font-weight:400;font-size:14px}.cseg button.on{background:var(--c);color:#fff;font-weight:700}.cwin{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:14px}.cwin:before{content:'\2713';font-weight:700;color:var(--c)}.cpanel.pc1 .cseg button.on{color:var(--p2ink)}
 .cchips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.cc{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-weight:400;font-size:13px;padding:2px}.cc:active{background:color-mix(in srgb,var(--c) 28%,var(--card))}.cc:disabled{opacity:.35}.cc.go{border-style:dashed;font-weight:500}
-.cnets{border-top:1px dashed var(--line);padding-top:6px}.cnets p{margin:0 0 5px;font-size:12px;color:var(--mut)}.cnets .cn{display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cnets .cbx{flex:none;width:18px;height:18px;border:2px solid var(--mut);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;font-weight:700}.cnets .cn.on{background:color-mix(in srgb,var(--court) 18%,var(--card));border-color:var(--court);font-weight:600}.cnets .cn.on .cbx{background:var(--court);border-color:var(--court);color:#fff}
+.cnets{border-top:1px dashed var(--line);padding-top:6px}.cnets p{margin:0 0 5px;font-size:12px;color:var(--mut)}.cnets .cn{display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:38px;font-weight:400;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cnets .cbx{flex:none;width:18px;height:18px;border:2px solid var(--mut);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;font-weight:700}.nsx{display:none}.cnets .cn.on{background:color-mix(in srgb,var(--court) 18%,var(--card));border-color:var(--court);font-weight:600}.cnets .cn.on .cbx{background:var(--court);border-color:var(--court);color:#fff}
 .btn.off{opacity:.45}.nerr{margin:-4px 0 6px}
 .pd{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:baseline;flex:none}
 .steph.pcs{border-left:5px solid var(--c);padding-left:10px}
@@ -629,7 +629,7 @@ function applyPalette(){const t=THEMES.find(x=>x.id===(can('themes')?S.pal:'clas
   set('--court',t.court);set('--board',ld(t.board));set('--p1',ld(t.p1));set('--p2',ld(t.p2));set('--p1i',ld(t.p1i));set('--p2ink',ld(t.p2i));set('--p2big',`light-dark(${t.p2d||t.p2[0]},${t.p2[1]})`);set('--p2bigink',`light-dark(#ffffff,${t.p2i[1]})`);
   set('--p1b',t.p1[1]);set('--p2b',t.p2[1]);set('--p1bi',t.p1i[1]);set('--p2bi',t.p2i[1]);set('--cout',t.cout);set('--cin',t.cin);set('--tabon',t.tab)}
 function setPal(id){S.pal=id;try{localStorage.setItem('cs:pal',id)}catch(e){}applyPalette();render()}
-const VERSION='2.12.2';
+const VERSION='2.13';
 function setMom(v){S.mom=v;try{localStorage.setItem('cs:mom',v?'1':'0')}catch(e){}render()}
 function setNet(v){S.net=v;if(S.ui){S.ui.n0=false;S.ui.n1=false}try{localStorage.setItem('cs:net',v?'1':'0')}catch(e){}render()}
 function setVis(v){S.vis=v;try{localStorage.setItem('cs:vis',v?'1':'0')}catch(e){}render()}
@@ -864,8 +864,10 @@ V.home=()=>{const live=S.matches.filter(m=>!matchState(m).done);
 const nudge=()=>{if(IN_CLAUDE||S.mode!=='local'||!(S.players.length||S.matches.some(m=>!m.sample)))return'';let d=false;try{d=!!localStorage.getItem('cs:nudge')}catch(e){}if(d)return'';
   return`<div class="acct" style="margin-top:14px"><b>Keep your matches safe</b><p class="note">They are saved on this phone only. A free account backs them up and works on any device.</p><div class="grid2"><button class="btn pri" data-act="authgo" data-m="up">Sign up</button><button class="btn" data-act="nudgex">Not now</button></div></div>`};
 
+const pRow=p=>`<button class="item" data-act="go" data-v="player" data-id="${esc(p.id)}"><div class="g"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.city,p.state].filter(Boolean).join(', ')||'No location')}</div></div><span class="tag">${p.arch?'Archived':p.hand==='L'?'Lefty':'Righty'}</span></button>`;
 V.players=()=>`<h2>Players</h2><div class="grid2"><button class="btn pri" data-act="go" data-v="player">Add player</button><button class="btn" data-act="go" data-v="h2h">Head to head${can('h2h')?'':' · Pro'}</button></div><div class="list" style="margin-top:14px">
-  ${S.players.length?[...S.players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<button class="item" data-act="go" data-v="player" data-id="${esc(p.id)}"><div class="g"><div class="t">${esc(p.name)}</div><div class="s">${esc([p.city,p.state].filter(Boolean).join(', ')||'No location')}</div></div><span class="tag">${p.hand==='L'?'Lefty':'Righty'}</span></button>`).join(''):'<div class="empty">No players yet. Add the two players you want to track.</div>'}</div>`;
+  ${S.players.length?[...S.players].filter(p=>!p.arch).sort((a,b)=>a.name.localeCompare(b.name)).map(pRow).join('')||'<div class="empty">No active players. Add a player, or open an archived one to restore it.</div>':'<div class="empty">No players yet. Add the two players you want to track.</div>'}</div>
+  ${S.players.some(p=>p.arch)?`<h3 style="margin:18px 0 8px">Archived</h3><div class="list">${[...S.players].filter(p=>p.arch).sort((a,b)=>a.name.localeCompare(b.name)).map(pRow).join('')}</div>`:''}`;
 
 V.player=()=>{const p=S.arg?byId('players',S.arg):{hand:'R'};if(!p)return V.players();
   return`<h2>${S.arg?'Edit player':'Add player'}</h2><form id="playerForm">
@@ -874,7 +876,7 @@ V.player=()=>{const p=S.arg?byId('players',S.arg):{hand:'R'};if(!p)return V.play
   <div class="grid2"><label class="f">City<input type="text" name="city" value="${esc(p.city)}"></label><label class="f">State<input type="text" name="state" maxlength="20" value="${esc(p.state)}"></label></div>
   <label class="f">Notes<textarea name="notes" placeholder="Strengths, tendencies, ranking…">${esc(p.notes)}</textarea></label>
   <button class="btn pri${(p.name||'').trim()?'':' off'}" type="submit" aria-disabled="${(p.name||'').trim()?'false':'true'}">Save player</button>
-  ${S.arg?`<button class="btn danger" type="button" data-act="delPlayer" data-id="${esc(p.id)}">Delete player</button>`:''}</form>`};
+  ${S.arg?`<button class="btn" type="button" data-act="archPlayer" data-id="${esc(p.id)}">${p.arch?'Restore player':'Archive player'}</button><p class="note" style="margin:4px 0 10px">${p.arch?'Archived players are hidden when you start a new match. Their matches stay in History and Head to Head.':'Archive hides this player when you start a new match. Their matches stay in History and Head to Head.'}</p><button class="btn danger" type="button" data-act="delPlayer" data-id="${esc(p.id)}">Delete player</button>`:''}</form>`};
 
 V.formats=()=>`<h2>Match formats</h2><button class="btn pri" data-act="go" data-v="format">Add format</button><div class="list" style="margin-top:14px">
   ${allFormats().map(f=>`<button class="item" ${f.builtin?'disabled':`data-act="go" data-v="format" data-id="${esc(f.id)}"`}><div class="g"><div class="t">${esc(f.name)}</div><div class="s">${esc(fmtDesc(f))}</div></div>${f.builtin?'<span class="tag">Built-in</span>':'›'}</button>`).join('')}</div>`;
@@ -900,7 +902,7 @@ V.format=()=>{const f=S.arg?byId('formats',S.arg):{sets:3,games:6,tbAt:6,tbPts:7
 const NMKEY='cs:nmlast';
 const nmLast=()=>{try{return JSON.parse(localStorage.getItem(NMKEY)||'null')}catch(e){return null}};
 const nmSum=d=>[d.date===today()?'Today':fmtDate(d.date),d.tour||'no tournament',(ROUNDS.find(r=>r[0]===d.round)||[])[1]&&d.round?ROUNDS.find(r=>r[0]===d.round)[1]:'',d.surf,d.loc].filter(Boolean).join(' · ');
-V.newMatch=()=>{const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name));
+V.newMatch=()=>{const ps=[...S.players].filter(p=>!p.arch).sort((a,b)=>a.name.localeCompare(b.name));
   if(!S.draft){const L=nmLast()||{},has=id=>ps.some(p=>p.id===id),pair=has(L.p0)&&has(L.p1)&&L.p0!==L.p1;
     S.draft={p0:pair?L.p0:(ps[0]?.id||''),p1:pair?L.p1:(ps[1]?.id||''),fmt:allFormats().some(f=>f.id===L.fmt)?L.fmt:'b3mtb',date:today(),tour:'',round:'',surf:'',loc:'',tw:'0',tc:'serve',mode:['simple','court'].includes(L.mode)?L.mode:'detailed',more:false}}
   const d=S.draft,L=nmLast(),canSame=L&&(L.tour||L.surf||L.loc)&&!(d.tour===(L.tour||'')&&d.surf===(L.surf||'')&&d.loc===(L.loc||''));
@@ -1032,7 +1034,7 @@ function cSave(m,shot){const ui=S.ui,p=ui.cp;S.cst=p.st;let ex;
 function courtSrv(m,sv){const ui=S.ui;
   return`<div class="srv"><span class="lbl"><b>${ui.sv===1?'1st serve':'2nd serve'}</b> ${esc(m.p[sv].name)}</span><button class="chip" data-act="fault">${ui.sv===1?'Fault':'Double fault'}</button><button class="chip" data-act="ace">Ace</button></div>`}
 function courtArea(m,st,info,ui,sv){const top=topP(m,info),bot=1-top,F=i=>esc(m.p[i].name.split(' ')[0]);
-  const pill=(i,pos)=>`<div class="cpn ${pos} pc${i}"><i class="pd"></i>${F(i)}${sv===i?BALL:''}</div>`;
+  const pill=(i,pos)=>`<div class="cpn ${pos} pc${i}">${F(i)}${sv===i?BALL:''}</div>`;
   /* dots for the last points of this set; mirrored when the players have changed ends since */
   const par=[];let c=m.flip?1:0;info.forEach(o=>{par.push(c%2);if(o.ends)c++});const now=c%2;
   const dots=[];for(let i=m.pts.length-1;i>=0&&dots.length<5;i--){const q=m.pts[i],o=info[i];if(!o||o.set!==st.set)break;if(q.cx===undefined)continue;
@@ -1049,14 +1051,20 @@ function courtArea(m,st,info,ui,sv){const top=topP(m,info),bot=1-top,F=i=>esc(m.
 /* Momentum for Court tap mode: one slim row of dots in the green margin (TURN-OFF NOTE: remove this line, or switch Momentum off, if it clutters; see FUTURE-IDEAS) */
 function cMom(m,info){const from=Math.max(0,info.length-8);
   return`<div class="cmom" role="img" aria-label="Last points, newest on the right">${info.slice(from).map((o,k)=>{const i=from+k;return`<i class="md p${m.pts[i].w}${o.gm?' g':''}${i===info.length-1?' last':''}"></i>`}).join('')}</div>`}
+function afterTxt(m,w){const a=replay({...m,pts:[...m.pts,{w,e:'W'}]}).st,b=replay(m).st,N=m.p[w].name.split(' ')[0];
+  if(a.done&&!b.done)return`${N} wins the match · ${scoreStr(a,a.winner===1)}`;
+  if(a.sets.length>b.sets.length){const x=a.sets[a.sets.length-1];return`${N} wins the set · ${x.m?x.tb[0]+'–'+x.tb[1]:x.g[0]+'–'+x.g[1]}`}
+  if(!a.tb&&a.g[0]+a.g[1]!==b.g[0]+b.g[1])return`${N} wins the game · ${a.g[0]}–${a.g[1]}`;
+  const t=ptText(a,m.f);return`${N} wins the point → ${t[0]}–${t[1]}`}
+const outBar=(m,w,win,lbl)=>`<div class="obar"><span class="opill ${win?'ok':'bad'}">${win?'✓':'✕'} ${esc(lbl)} · point ${esc(m.p[w].name.split(' ')[0])}</span><span>${esc(afterTxt(m,w))}</span></div>`;
 function cPanel(m,ui,sv){const p=ui.cp,inn=p.mode==='in',F=i=>esc(m.p[i].name.split(' ')[0]);
-  const sub=inn?`winner · landed ${p.dir}`:p.mode==='net'?'hit the net':p.dir==='W'?'went wide':'went long';
   const typ=inn?[['W','Winner'],['FE','Forced']]:[['UE','Unforced'],['FE','Forced']];
   const seg=(act,arr,cur)=>`<div class="cseg">${arr.map(([v,t])=>`<button data-act="${act}" data-v="${v}" class="${cur===v?'on':''}">${t}</button>`).join('')}</div>`;
   return`<div class="cpanel pc${p.h} ${p.y<.5?'pb':'pt2'}" data-act="noop">
-    <div class="cph"><b>${F(p.h)}</b><span>${sub}</span><button class="csw" data-act="cwho">⇄ switch</button><button class="cx" data-act="ccancel" aria-label="Cancel">✕</button></div>
+    <div class="cph"><b>${F(p.h)}</b><button class="csw" data-act="cwho">⇄ switch</button><button class="cx" data-act="ccancel" aria-label="Cancel">✕</button></div>
+    ${outBar(m,inn?p.h:1-p.h,inn,inn?'Winner':p.mode==='net'?'Hit the net':p.dir==='W'?'Went wide':'Went long')}
     <div class="crow">${inn?'<div class="cwin">Winner</div>':seg('ctyp',typ,p.e)}${seg('cst',[['FH','Forehand'],['BH','Backhand']],p.st)}</div>
-    <div class="cnets"><p>Who was at the net? (optional)</p><div class="crow">${[0,1].map(i=>`<button class="cn ${ui['n'+i]?'on':''}" data-act="net" data-i="${i}" aria-pressed="${!!ui['n'+i]}"><span class="cbx">${ui['n'+i]?'✓':''}</span>${F(i)}</button>`).join('')}</div></div>
+    <div class="cnets"><p>Who was at the net? (optional)</p><div class="crow">${[0,1].map(i=>`<button class="cn ${ui['n'+i]?'on':''}" data-act="net" data-i="${i}" aria-pressed="${!!ui['n'+i]}"><span class="cbx">${ui['n'+i]?'✓':''}</span>${F(i)}<span class="nsx"> at net</span></button>`).join('')}</div></div>
     <div class="cchips">${[['GS','Ground'],['V','Volley'],['OH','Overhead'],['DS','Drop'],['LB','Lob'],['SL','Slice'],['RT','Return']].map(([k,t])=>`<button class="cc" data-act="cshot" data-v="${k}"${k==='RT'&&p.h===sv?' disabled':''}>${t}</button>`).join('')}<button class="cc go" data-act="cshot" data-v="">Just save</button></div></div>`}
 const freshUI=()=>({step:'serve',sv:1,n0:false,n1:false,cp:null});
 function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
@@ -1069,9 +1077,9 @@ function detailCtrl(m,sv){const ui=S.ui,N=i=>esc(m.p[i].name);
     <button class="chip pcc pc${w}" data-act="pick" data-k="e" data-val="W"><i class="pd"></i>Winner by ${N(w)}</button>
     <button class="chip pcc pc${l}" data-act="pick" data-k="e" data-val="FE"><i class="pd"></i>Forced error by ${N(l)}</button>
     <button class="chip pcc pc${l}" data-act="pick" data-k="e" data-val="UE"><i class="pd"></i>Unforced error by ${N(l)}</button></div>${foot}`;
-  if(ui.step==='stroke'){const lf=m.p[h].hand==='L'?' lefty':'';return`<div class="steph pcs pc${h}">${ui.e==='W'?'Winner':'Error'} by ${N(h)}: which side?</div><div class="opts c2 sg"><button class="chip strk${lf}" data-act="pick" data-k="st" data-val="FH" aria-label="Forehand">${strokeArt(false)}<b>Forehand</b></button><button class="chip strk${lf}" data-act="pick" data-k="st" data-val="BH" aria-label="Backhand">${strokeArt(true)}<b>Backhand</b></button></div>${foot}`}
-  if(ui.step==='shot')return`<div class="steph pcs pc${h}">What shot?</div><div class="opts c2 s7">${[['GS','Groundstroke'],['V','Volley'],['OH','Overhead'],['DS','Drop shot'],['LB','Lob'],['SL','Slice'],['RT','Return']].map(([k,t])=>`<button class="chip${k==='RT'?' wide':''}" data-act="pick" data-k="sh" data-val="${k}"${k==='RT'&&h===sv?' disabled title="Only the receiver can hit a return"':''}>${t}${k==='RT'&&h===sv?'<small class="rtn">only the receiver can hit a return</small>':''}</button>`).join('')}</div>${foot}`;
-  if(ui.step==='dir')return`<div class="steph pcs pc${h}">Where did the error go?</div><div class="opts c3">${[['N','Net','Hit the net'],['L','Long','Past the baseline'],['W','Wide','Past the sideline']].map(([v,l,sub])=>`<button class="chip dirb" data-act="pick" data-k="d" data-val="${v}" aria-label="${l}: ${sub}">${dirArt(v)}<b>${l}</b><small>${sub}</small></button>`).join('')}</div>${foot}`;
+  if(ui.step==='stroke'){const lf=m.p[h].hand==='L'?' lefty':'';return`<div class="steph pcs pc${h}">${ui.e==='W'?'Winner':'Error'} by ${N(h)}: which side?</div>${outBar(m,w,ui.e==='W',ui.e==='W'?'Winner':'Error')}<div class="opts c2 sg"><button class="chip strk${lf}" data-act="pick" data-k="st" data-val="FH" aria-label="Forehand">${strokeArt(false)}<b>Forehand</b></button><button class="chip strk${lf}" data-act="pick" data-k="st" data-val="BH" aria-label="Backhand">${strokeArt(true)}<b>Backhand</b></button></div>${foot}`}
+  if(ui.step==='shot')return`<div class="steph pcs pc${h} shh"><span>What shot?</span><span class="opill ${ui.e==='W'?'ok':'bad'}">${ui.e==='W'?'✓ Winner':'✕ Error'} · point ${esc(m.p[w].name.split(' ')[0])}</span></div><div class="opts c2 s7">${[['GS','Groundstroke'],['V','Volley'],['OH','Overhead'],['DS','Drop shot'],['LB','Lob'],['SL','Slice'],['RT','Return']].map(([k,t])=>`<button class="chip${k==='RT'?' wide':''}" data-act="pick" data-k="sh" data-val="${k}"${k==='RT'&&h===sv?' disabled title="Only the receiver can hit a return"':''}>${t}${k==='RT'&&h===sv?'<small class="rtn">only the receiver can hit a return</small>':''}</button>`).join('')}</div>${foot}`;
+  if(ui.step==='dir')return`<div class="steph pcs pc${h}">Where did the error go?</div>${outBar(m,w,false,'Error')}<div class="opts c3">${[['N','Net','Hit the net'],['L','Long','Past the baseline'],['W','Wide','Past the sideline']].map(([v,l,sub])=>`<button class="chip dirb" data-act="pick" data-k="d" data-val="${v}" aria-label="${l}: ${sub}">${dirArt(v)}<b>${l}</b><small>${sub}</small></button>`).join('')}</div>${foot}`;
   return'';}
 
 
@@ -1087,7 +1095,7 @@ function h2hData(a,b){
     return{m,st,ia}});
   return{ms,rows,A,B,detN,agg}}
 V.h2h=()=>{const ps=[...S.players].sort((a,b)=>a.name.localeCompare(b.name)),H=S.h2h;
-  const po=(skip)=>[['','Select player…'],...ps.filter(p=>p.id!==skip).map(p=>[p.id,p.name])];
+  const po=(skip)=>[['','Select player…'],...ps.filter(p=>p.id!==skip).map(p=>[p.id,p.name+(p.arch?' (archived)':'')])];
   const head=`<h2>Head to head</h2><form id="h2hForm" class="h2hsel"><label class="f">Player 1${sel('a',po(H.b),H.a)}</label><label class="f">Player 2${sel('b',po(H.a),H.b)}</label></form>`;
   if(!can('h2h'))return head+`<div class="empty"><b>Head to head is a Pro feature.</b><br>See the record, scores and stat averages for any two players.</div>`;
   if(!H.a||!H.b||H.a===H.b)return head+'<div class="empty">Pick two players to compare.</div>';
@@ -1277,7 +1285,10 @@ document.addEventListener('click',async e=>{LASTEV=e;const el=e.target.closest('
   if(a==='mom')return setMom(!S.mom);
   if(a==='netset')return setNet(!S.net);
   if(a==='go'){if(el.dataset.v==='newMatch')S.draft=null;if(el.dataset.v==='live')S.ui=freshUI();if(el.dataset.v==='summary')S.filter='all';return go(el.dataset.v,el.dataset.id||null)}
-  if(a==='delPlayer'){if(await ask('Delete this player? Past matches keep their name.')){await remove('players',el.dataset.id);back()}return}
+  if(a==='archPlayer'){const p=byId('players',el.dataset.id);if(p){p.arch=!p.arch;if(!p.arch)delete p.arch;save('players',p);toast(p.arch?p.name.split(' ')[0]+' archived':p.name.split(' ')[0]+' restored');back()}return}
+  if(a==='delPlayer'){const id=el.dataset.id,pl=byId('players',id),n=S.matches.filter(m=>m.p.some(x=>x.id===id)).length,nm=pl?pl.name.split(' ')[0]:'This player';
+    const msg=n?`${nm} has ${n} match${n===1?'':'es'}. If you delete ${nm}, ${n===1?'it stays':'they stay'} in History with the name, but you can't pick ${nm} for Head to Head or a new match. Archive instead to keep everything linked. Delete anyway?`:`Delete ${nm}? This can't be undone.`;
+    if(await ask(msg)){await remove('players',id);back()}return}
   if(a==='delFormat'){if(await ask('Delete this format? Past matches are not affected.')){await remove('formats',el.dataset.id);back()}return}
   if(a==='sample'){const ex=S.matches.find(x=>x.sample);if(ex){S.stack=[['home',null]];S.filter='all';return go('summary',ex.id,false)}
     const{pa,pb,m}=sampleMatch();S.players.push(pa,pb);S.matches.push(m);save('players',pa);save('players',pb);save('matches',m);S.stack=[['home',null]];S.filter='all';return go('summary',m.id,false)}
